@@ -21,3 +21,4 @@ Each item still needs Hugo’s go-ahead before any build.
 - 2026-12-20: the product name is Locale. The repo and the Fly address stay `rails-veast`.
 - 2026-12-20: Hugo picked Ruby Red. The repo and the Fly address stay `rails-veast`.
 - 2026-12-20: the repo is `ruby-red`, the Fly app is `ruby-red`, and the yellow accent is ruby `#c8102e`. The old Fly app `rails-veast` is not deleted.
+- 2026-12-20: Add a place opens. The city-state country files are readable in the image.

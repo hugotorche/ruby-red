@@ -29,7 +29,8 @@ RUN apt-get update -qq && \
 COPY Gemfile Gemfile.lock ./
 RUN bundle install && \
     rm -rf ~/.bundle ${BUNDLE_PATH}/ruby/*/cache ${BUNDLE_PATH}/ruby/*/bundler/gems/*/.git && \
-    bundle exec bootsnap precompile --gemfile
+    bundle exec bootsnap precompile --gemfile && \
+    bundle exec ruby -e 'require "city-state"; CS.countries.each_key { |code| CS.states(code) }'
 
 COPY . .
 
@@ -40,9 +41,12 @@ FROM base
 COPY --from=build ${BUNDLE_PATH} ${BUNDLE_PATH}
 COPY --from=build /rails /rails
 
+# city-state writes one file per country into its own gem folder.
+# The runtime user must be able to read those files, or Add a place returns 500.
 RUN groupadd --system --gid 1000 rails && \
     useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash && \
-    chown -R rails:rails db log storage tmp || true
+    chown -R rails:rails db log storage tmp || true && \
+    chown -R rails:rails /usr/local/bundle/ruby/*/gems/city-state-*/lib/db
 
 USER 1000:1000
 

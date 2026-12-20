@@ -33,6 +33,13 @@ The journal starts with the city book. Older travel-log screens are not reconstr
 - **Shipped:** the Fly app and the public address are `ruby-red`. The GitHub repo is `ruby-red`. Buttons, the header dot, map pins, and the vitrine emblem use ruby `#c8102e`. Reset links use `ruby-red.fly.dev`.
 - **Limits:** the old Fly app `rails-veast` is not deleted. Mail still waits on `SMTP_ADDRESS`.
 
+### Add a place
+
+- **Date:** 2026-12-20
+- **Status:** shipped
+- **Shipped:** the add form opens. Country files for city-state are built into the image, and the runtime user can read them.
+- **Limits:** the city list is still the full list for the chosen country.
+
 ### Password form
 
 - **Date:** 2026-12-20

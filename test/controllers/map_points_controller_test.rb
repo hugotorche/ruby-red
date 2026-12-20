@@ -16,6 +16,14 @@ class MapPointsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_user_session_path
   end
 
+  test "the add form opens for a city" do
+    sign_in users(:one)
+    get new_map_point_url, params: { map_point: { city: "Laruns", country: "FR", kind: "eat" } }
+    assert_response :success
+    assert_select "h1", "Add a place"
+    assert_select "option[selected=selected]", text: "Laruns"
+  end
+
   test "the owner adds a place in a city" do
     sign_in users(:one)
     Geocoder::Lookup::Test.add_stub(
