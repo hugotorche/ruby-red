@@ -6,6 +6,16 @@ class User < ApplicationRecord
 
   has_many :map_points, dependent: :destroy
 
+  def self.mail_delivery_enabled?
+    !Rails.env.production? || ENV["SMTP_ADDRESS"].present?
+  end
+
+  def send_devise_notification(notification, *args)
+    return unless self.class.mail_delivery_enabled?
+
+    super
+  end
+
   before_validation :normalize_handle
 
   validates :handle, presence: true,

@@ -1,5 +1,5 @@
 Rails.application.routes.draw do
-  devise_for :users
+  devise_for :users, controllers: { passwords: "users/passwords" }
   resources :map_points
 
   # A person's book of cities, then one city. Example: /@hugo/tokyo

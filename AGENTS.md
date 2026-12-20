@@ -22,6 +22,8 @@ A push to `main` deploys. `.github/workflows/fly.yml` runs `flyctl deploy --remo
 
 The container runs `bin/rails db:prepare` before the server, so a migration ships with the boot. `DATABASE_URL` and `RAILS_MASTER_KEY` are Fly secrets. Do not commit them. `config/master.key` stays out of git. Do not print secret values.
 
+Password reset does not send mail in production until the Fly secret `SMTP_ADDRESS` exists. Without it, the form stays up and says mail is not connected. Do not pretend an email was sent.
+
 `.github/workflows/ci.yml` still runs on a push to `main`. The deploy workflow does not wait for it. The Ruby setup in that CI workflow fails. Do not fix it unless Hugo asks.
 
 From `~/VSCode/rails-veast`, once `flyctl` is authenticated:

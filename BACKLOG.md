@@ -7,6 +7,7 @@ Each item still needs Hugo’s go-ahead before any build.
 ## Next
 
 1. **Words.** The screens are simple English. Switch them if Hugo wants French.
+2. **Mail.** Password reset stays on the form until Hugo provides an SMTP server. Then set the Fly secret `SMTP_ADDRESS` and send the reset email. Do not invent a provider.
 
 ## Not now
 

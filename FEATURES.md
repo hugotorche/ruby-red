@@ -18,3 +18,10 @@ The journal starts with the city book. Older travel-log screens are not reconstr
 - **Status:** shipped
 - **Shipped:** the product name is Locale. It shows in the header, the page titles, and the vitrine card. The repo, the Fly app, and https://rails-veast.fly.dev stay `rails-veast`.
 - **Limits:** the address does not say Locale. Ruby Red stays unused.
+
+### Password form
+
+- **Date:** 2026-12-20
+- **Status:** shipped
+- **Shipped:** the reset form no longer crashes when mail is missing. It says mail is not connected. The link host for a future email is `rails-veast.fly.dev`.
+- **Limits:** no email is sent until `SMTP_ADDRESS` is set.
