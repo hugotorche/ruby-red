@@ -33,6 +33,13 @@ The journal starts with the city book. Older travel-log screens are not reconstr
 - **Shipped:** the Fly app and the public address are `ruby-red`. The GitHub repo is `ruby-red`. Buttons, the header dot, map pins, and the vitrine emblem use ruby `#c8102e`. Reset links use `ruby-red.fly.dev`.
 - **Limits:** the old Fly app `rails-veast` is not deleted. Mail still waits on `SMTP_ADDRESS`.
 
+### Simple add
+
+- **Date:** 2026-12-20
+- **Status:** shipped
+- **Shipped:** from a town, Add a place asks for the name, Eat / Sleep / See, and a note. The town stays put. From the book, the town is one text field. The home example is `/@hugo/morges`.
+- **Limits:** an existing place does not yet have a separate way to move to another town. Words stay English. Mail still waits.
+
 ### Add a place
 
 - **Date:** 2026-12-20

@@ -2,7 +2,7 @@ Rails.application.routes.draw do
   devise_for :users, controllers: { passwords: "users/passwords" }
   resources :map_points
 
-  # A person's book of cities, then one city. Example: /@hugo/tokyo
+  # A person's book of towns, then one town. Example: /@hugo/morges
   get "/@:handle", to: "books#show", as: :book, constraints: { handle: /[A-Za-z0-9]{2,20}/ }
   get "/@:handle/:city", to: "cities#show", as: :city_book, constraints: { handle: /[A-Za-z0-9]{2,20}/, city: /[a-z0-9\-]+/ }
 

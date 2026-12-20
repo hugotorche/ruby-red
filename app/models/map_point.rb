@@ -5,7 +5,7 @@ class MapPoint < ApplicationRecord
 
   validates :name, presence: true, length: { maximum: 60 }
   validates :country, presence: true
-  validates :city, inclusion: { in: ->(record) { record.cities } }
+  validates :city, inclusion: { in: ->(record) { record.cities }, message: "is not a town we know. Check the spelling." }
   validates :city, presence: { if: ->(record) { record.cities.present? } }
   validates :kind, inclusion: { in: KINDS }
   validates :short_description, length: { maximum: 80 }, if: :short_description_changed?

@@ -21,7 +21,34 @@ class MapPointsControllerTest < ActionDispatch::IntegrationTest
     get new_map_point_url, params: { map_point: { city: "Laruns", country: "FR", kind: "eat" } }
     assert_response :success
     assert_select "h1", "Add a place"
-    assert_select "option[selected=selected]", text: "Laruns"
+    assert_select "p.town", text: /Laruns/
+    assert_select "select#map_point_city", count: 0
+    assert_select "option", count: 0
+  end
+
+  test "a new town is typed, not picked from every city" do
+    sign_in users(:one)
+    get new_map_point_url
+    assert_response :success
+    assert_select "input#map_point_city"
+    assert_select "select#map_point_city", count: 0
+  end
+
+  test "an unknown town stays on the form" do
+    sign_in users(:one)
+    Geocoder::Lookup::Test.add_stub(
+      "Cafe, NotARealTownZZ, Switzerland",
+      []
+    )
+
+    assert_no_difference("MapPoint.count") do
+      post map_points_url, params: {
+        map_point: { name: "Cafe", country: "CH", city: "NotARealTownZZ", kind: "eat" }
+      }
+    end
+
+    assert_response :unprocessable_entity
+    assert_select "input#map_point_city"
   end
 
   test "the owner adds a place in a city" do
