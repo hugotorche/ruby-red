@@ -1,21 +1,42 @@
 # rails-veast — agent guide
 
-Loggi works on this repo and on `~/VSCode/log-pose`. Read this file before a change. Nothing ships without Hugo’s agreement.
+Loggi works on this repo and on `~/VSCode/log-pose`. Read this file, `BACKLOG.md`, and the latest `FEATURES.md` entry before a change. Nothing ships without Hugo’s agreement.
 
 ## What it is
 
-rails-veast is Hugo’s Rails map (Ruby 3.2.2). Leaflet, map points, Devise. SQLite in development. Production uses Neon Postgres through the Fly secret `DATABASE_URL`. The Fly app is `rails-veast`, region `fra`, one shared CPU, 1 GB. The machine sleeps when idle (`min_machines_running = 0`). The address is https://rails-veast.fly.dev. Heroku is the older host. Do not add a second Fly machine.
+Veast is a shareable city book. A person keeps the places they would send a friend, one city at a time. The public pages are `/@handle` and `/@handle/city`, for example `/@hugo/tokyo`. This is not a world travel journal, and it is not Log Pose.
 
-`DATABASE_URL` and `RAILS_MASTER_KEY` are Fly secrets. Do not commit them. `config/master.key` stays out of git.
+The stack stays: Rails 8, Ruby 3.2.2, Hotwire (Turbo and Stimulus), Devise, the `city-state` gem, Geocoder, Leaflet, SQLite in development, Neon Postgres in production through the Fly secret `DATABASE_URL`. The models stay `users` and `map_points`. A user has a public `handle`. A map point is one place: `name`, `kind` (`eat`, `sleep`, or `see`), `country`, `city`, a short note in `short_description`, and coordinates filled by Geocoder on save. Dates and `long_description` remain in the table and stay off the screens.
+
+The front door is the explanation, then the signed-in person’s cities. The old terminal page is still at `/home/log` and is not linked. `/map` and `/map/demo` redirect. The name Veast may change when Hugo picks one that matches the look. Do not rename it first.
+
+## Look
+
+Big type, one column, thick borders, gold and navy, large buttons. A child should see the next action. Do not bring back a world map, a route line, or a dashboard.
 
 ## Deploy
 
-A push to `main` deploys. `.github/workflows/fly.yml` runs `flyctl deploy --remote-only --ha=false --yes`. flyctl is pinned to 0.4.118. The GitHub secret `FLY_API_TOKEN` is a Fly deploy token for the `rails-veast` app only. It is not the log-pose token and not the Radikan token.
+The Fly app is `rails-veast`, region `fra`, one shared CPU, 1 GB. The machine sleeps when idle (`min_machines_running = 0`). The address is https://rails-veast.fly.dev. Do not add a second Fly machine. Heroku is the old host. The README still mentions Heroku. Do not treat the README as the deploy guide.
 
-`.github/workflows/ci.yml` still runs on a push to `main`. The deploy workflow does not wait for it.
+A push to `main` deploys. `.github/workflows/fly.yml` runs `flyctl deploy --remote-only --ha=false --yes`. flyctl is pinned to 0.4.118. The GitHub secret `FLY_API_TOKEN` is a Fly deploy token for this app only. It is not the log-pose token and not the Radikan token.
+
+The container runs `bin/rails db:prepare` before the server, so a migration ships with the boot. `DATABASE_URL` and `RAILS_MASTER_KEY` are Fly secrets. Do not commit them. `config/master.key` stays out of git. Do not print secret values.
+
+`.github/workflows/ci.yml` still runs on a push to `main`. The deploy workflow does not wait for it. The Ruby setup in that CI workflow fails. Do not fix it unless Hugo asks.
 
 From `~/VSCode/rails-veast`, once `flyctl` is authenticated:
 
 ```bash
+bin/rails test
+bin/rails db:prepare
 flyctl deploy --remote-only --ha=false --yes
 ```
+
+After a deploy, open https://rails-veast.fly.dev and https://rails-veast.fly.dev/up.
+
+## Leave alone
+
+- Do not commit the untracked `myapp/` directory.
+- Do not add payments, host booklets, or a creator plan until Hugo asks. The idea is noted in `BACKLOG.md`.
+- Do not change Log Pose from this repo.
+- Do not print `DATABASE_URL`, `RAILS_MASTER_KEY`, or `FLY_API_TOKEN`.

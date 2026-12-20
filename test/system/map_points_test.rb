@@ -1,47 +1,23 @@
 require "application_system_test_case"
 
 class MapPointsTest < ApplicationSystemTestCase
-  setup do
-    @map_point = map_points(:one)
+  test "a shared city page shows the place" do
+    visit "/@hugo/tokyo"
+    assert_selector "h1", text: "Tokyo"
+    assert_text "Sushi Dai"
   end
 
-  test "visiting the index" do
-    visit map_points_url
-    assert_selector "h1", text: "Map points"
-  end
+  test "the owner opens the place form" do
+    visit new_user_session_path
+    fill_in "Email", with: "hugo@example.com"
+    fill_in "Password", with: "password123"
+    click_button "Sign in"
+    assert_text "Add a place"
+    assert_text "Tokyo"
 
-  test "should create map point" do
-    visit map_points_url
-    click_on "New map point"
-
-    fill_in "City", with: @map_point.city
-    fill_in "Country", with: @map_point.country
-    fill_in "Date", with: @map_point.date
-    fill_in "Object", with: @map_point.object
-    click_on "Create Map point"
-
-    assert_text "Map point was successfully created"
-    click_on "Back"
-  end
-
-  test "should update Map point" do
-    visit map_point_url(@map_point)
-    click_on "Edit this map point", match: :first
-
-    fill_in "City", with: @map_point.city
-    fill_in "Country", with: @map_point.country
-    fill_in "Date", with: @map_point.date
-    fill_in "Object", with: @map_point.object
-    click_on "Update Map point"
-
-    assert_text "Map point was successfully updated"
-    click_on "Back"
-  end
-
-  test "should destroy Map point" do
-    visit map_point_url(@map_point)
-    click_on "Destroy this map point", match: :first
-
-    assert_text "Map point was successfully destroyed"
+    visit new_map_point_path
+    assert_text "Place name"
+    assert_text "Eat"
+    assert_button "Save place"
   end
 end

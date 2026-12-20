@@ -1,13 +1,19 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
 one:
-  country: MyString
-  city: MyString
-  date: 2025-02-28
-  object: MyString
+  user: one
+  country: JP
+  city: Tokyo
+  name: Sushi Dai
+  kind: eat
+  short_description: Worth the queue
+  latitude: 35.665
+  longitude: 139.770
 
 two:
-  country: MyString
-  city: MyString
-  date: 2025-02-28
-  object: MyString
+  user: one
+  country: FR
+  city: Paris
+  name: Du Pain et des Idees
+  kind: eat
+  short_description: Get there early
+  latitude: 48.871
+  longitude: 2.362

@@ -1,10 +1,6 @@
-<h1>Editing Map Points</h1>
-<br/>
-<%= render 'form', map_point: @map_point %>
+<% content_for :title, "Edit #{@map_point.name}" %>
 
-<br/>
-<%= link_to 'Show', @map_point, class:"btn btn-primary" %>
-&nbsp;&nbsp;
-<%= link_to 'Delete', @map_point, method: :delete, data: { confirm: 'Are you sure?' }, class: "btn btn-outline-danger" %>
-&nbsp;&nbsp;
-<%= link_to 'Back to Map Points', map_points_path, class:"btn btn-outline-dark" %>
+<p class="kicker">Edit</p>
+<h1><%= @map_point.name %></h1>
+<%= render "form", map_point: @map_point %>
+<p><%= link_to "Back to #{@map_point.city}", city_book_path(current_user.handle, @map_point.city_slug), class: "text-link" %></p>

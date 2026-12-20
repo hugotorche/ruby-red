@@ -1,37 +1,76 @@
 class MapPoint < ApplicationRecord
-    belongs_to :user
-    validates :country, presence: true
-    validates :city, inclusion: { in: ->(record) { record.cities } }
-    validates :city, presence: { if: ->(record) { record.cities.present? } }
-    def countries
-        CS.countries.with_indifferent_access
-    end
-    def cities
-        states = CS.states(country)
-        all_cities = states.keys.flat_map { |state| CS.cities(state, country) }
-        (all_cities || []).sort
-    end
-    def country_label
-        if country.length == 2
-            countries[country]
-        else
-            country
-        end
-    end
-    def latitude
-        result = Geocoder.search(city).first
-        if result && result.coordinates
-            result.coordinates[0]
-        else
-            ''
-        end
-    end
-    def longitude
-        result = Geocoder.search(city).first
-        if result && result.coordinates
-            result.coordinates[1]
-        else
-            ''
-        end
-    end
+  KINDS = %w[eat sleep see].freeze
+
+  belongs_to :user
+
+  validates :name, presence: true, length: { maximum: 60 }
+  validates :country, presence: true
+  validates :city, inclusion: { in: ->(record) { record.cities } }
+  validates :city, presence: { if: ->(record) { record.cities.present? } }
+  validates :kind, inclusion: { in: KINDS }
+  validates :short_description, length: { maximum: 80 }, if: :short_description_changed?
+  validate :pin_was_found
+
+  before_validation :normalize_country
+  before_validation :assign_coordinates, if: :should_geocode?
+
+  def normalize_country
+    code = resolved_country_code
+    self.country = code if code.present?
+  end
+
+  def countries
+    CS.countries.with_indifferent_access
+  end
+
+  def cities
+    code = resolved_country_code
+    return [] if code.blank?
+
+    states = CS.states(code)
+    return [] if states.blank?
+
+    states.keys.flat_map { |state| CS.cities(state, code) }.compact.sort
+  end
+
+  def country_label
+    return if country.blank?
+
+    countries[resolved_country_code] || country
+  end
+
+  def city_slug
+    city.to_s.parameterize
+  end
+
+  def kind_label
+    kind.to_s.capitalize
+  end
+
+  private
+
+  def resolved_country_code
+    return if country.blank?
+    return country if countries[country].present?
+
+    countries.key(country)
+  end
+
+  def should_geocode?
+    name_changed? || city_changed? || country_changed? || latitude.blank? || longitude.blank?
+  end
+
+  def assign_coordinates
+    result = Geocoder.search([ name, city, country_label ].compact_blank.join(", ")).first
+    return unless result&.coordinates
+
+    self.latitude = result.coordinates[0]
+    self.longitude = result.coordinates[1]
+  end
+
+  def pin_was_found
+    return if latitude.present? && longitude.present?
+
+    errors.add(:name, "could not be found in that city. Try a clearer name.")
+  end
 end

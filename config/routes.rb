@@ -1,21 +1,15 @@
 Rails.application.routes.draw do
   devise_for :users
   resources :map_points
-  # get "home/index"
-  get '/map', to: 'map#index'
-  get '/map/demo', to: 'map#demo'
+
+  # A person's book of cities, then one city. Example: /@hugo/tokyo
+  get "/@:handle", to: "books#show", as: :book, constraints: { handle: /[A-Za-z0-9]{2,20}/ }
+  get "/@:handle/:city", to: "cities#show", as: :city_book, constraints: { handle: /[A-Za-z0-9]{2,20}/, city: /[a-z0-9\-]+/ }
+
+  get "/map", to: "map#index"
+  get "/map/demo", to: "map#demo"
   get "home/log"
-  root "home#log"
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  root "home#index"
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
-
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # Defines the root path route ("/")
-  # root "posts#index"
 end

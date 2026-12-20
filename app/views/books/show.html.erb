@@ -1,0 +1,25 @@
+<% content_for :title, "#{@user.handle} · Veast" %>
+
+<p class="kicker"><%= @owner ? "Your cities" : "#{@user.handle}'s cities" %></p>
+<h1><%= @user.handle %></h1>
+
+<% if @owner %>
+  <div class="stack">
+    <%= link_to "Add a place", new_map_point_path, class: "btn gold" %>
+  </div>
+<% end %>
+
+<% if @groups.empty? %>
+  <p class="lead">No cities yet.</p>
+<% else %>
+  <div class="tiles">
+    <% @groups.each do |slug, places| %>
+      <% place = places.first %>
+      <%= link_to city_book_path(@user.handle, slug), class: "tile" do %>
+        <span class="tile-city"><%= place.city %></span>
+        <span class="tile-meta"><%= place.country_label %></span>
+        <span class="tile-count"><%= pluralize(places.size, "place") %></span>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

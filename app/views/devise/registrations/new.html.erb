@@ -1,35 +1,32 @@
-<div class="card">
-  <div class="card-header">
-    <h4 class="card-title">Sign up</h4>
-  </div>
-  <div class="card-body">
-    <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
-      <%= render "devise/shared/error_messages", resource: resource %>
-    
-      <div class="field mb-3">
-        <% f.label :email %><br />
-        <%= f.email_field :email, autofocus: true, class: "form-control", placeholder: "Email", autocomplete: "email" %>
-      </div>
-    
-      <div class="field mb-3">
-        <% f.label :password %>
-        <% if @minimum_password_length %>
-        <em>(<%= @minimum_password_length %> characters minimum)</em>
-        <% end %><br />
-        <%= f.password_field :password, class: "form-control", placeholder: "Password", autocomplete: "new-password" %>
-      </div>
-    
-      <div class="field mb-3">
-        <% f.label :password_confirmation %><br />
-        <%= f.password_field :password_confirmation, class: "form-control", placeholder: "Password Confirmation", autocomplete: "new-password" %>
-      </div>
-    
-      <div class="actions">
-        <%= f.submit "Sign up", class:"btn btn-secondary" %>
-      </div>
-    <% end %>
-  </div>
-</div>
+<% content_for :title, "Create an account" %>
 
-<br/>
-<%= render "devise/shared/links" %>
+<p class="kicker">Start a book</p>
+<h1>Create an account</h1>
+
+<%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+  <%= render "devise/shared/error_messages", resource: resource %>
+
+  <label class="label" for="user_handle">Name on the link</label>
+  <%= f.text_field :handle, class: "field", placeholder: "hugo", autofocus: true, autocomplete: "username" %>
+  <p class="hint">Lowercase letters and numbers. Your link starts with /@<%= resource.handle.presence || "hugo" %></p>
+
+  <label class="label" for="user_email">Email</label>
+  <%= f.email_field :email, class: "field", placeholder: "Email", autocomplete: "email" %>
+
+  <label class="label" for="user_password">Password</label>
+  <%= f.password_field :password, class: "field", placeholder: "Password", autocomplete: "new-password" %>
+  <% if @minimum_password_length %>
+    <p class="hint"><%= @minimum_password_length %> characters at least.</p>
+  <% end %>
+
+  <label class="label" for="user_password_confirmation">Password again</label>
+  <%= f.password_field :password_confirmation, class: "field", placeholder: "Password again", autocomplete: "new-password" %>
+
+  <div class="stack">
+    <%= f.submit "Create an account", class: "btn gold" %>
+  </div>
+<% end %>
+
+<div class="links">
+  <%= render "devise/shared/links" %>
+</div>

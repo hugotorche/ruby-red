@@ -1,2 +1,12 @@
-<h1>Hello World!</h1>
-<p>This is my first rails web page</p>
+<% content_for :title, "Veast" %>
+
+<section class="hero">
+  <p class="kicker">One city at a time</p>
+  <h1>Places you would send a friend.</h1>
+  <p class="lead">A clear map of the addresses you recommend. Share one city, not a long chat.</p>
+  <p class="example">A link looks like /@hugo/tokyo</p>
+  <div class="stack">
+    <%= link_to "Create an account", new_user_registration_path, class: "btn gold" %>
+    <%= link_to "Sign in", new_user_session_path, class: "btn" %>
+  </div>
+</section>

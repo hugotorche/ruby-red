@@ -1,33 +1,27 @@
-<div class="card">
-  <div class="card-header">
-    <h4 class="card-title">Log in</h4>
-  </div>
-  <div class="card-body">
-      <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
-        <div class="field mb-3">
-          <% f.label :email %><br />
-          <%= f.email_field :email, class: "form-control", placeholder: "Email", autofocus: true, autocomplete: "email" %>
-        </div>
-      
-        <div class="field mb-3">
-          <% f.label :password %><br />
-          <%= f.password_field :password, class: "form-control", placeholder: "Password", autocomplete: "current-password" %>
-        </div>
-      
-        <% if devise_mapping.rememberable? %>
-          <div class="field mb-3">
-            <%= f.check_box :remember_me, class: "form-check-input" %>
-            <%= f.label :remember_me %>
-          </div>
-          <br/>
-        <% end %>
-      
-        <div class="actions">
-          <%= f.submit "Log in", class: "btn btn-secondary" %>
-        </div>
-      <% end %>
-  </div>
-</div>
+<% content_for :title, "Sign in" %>
 
-<br/>
-<%= render "devise/shared/links" %>
+<p class="kicker">Welcome back</p>
+<h1>Sign in</h1>
+
+<%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+  <label class="label" for="user_email">Email</label>
+  <%= f.email_field :email, class: "field", placeholder: "Email", autofocus: true, autocomplete: "email" %>
+
+  <label class="label" for="user_password">Password</label>
+  <%= f.password_field :password, class: "field", placeholder: "Password", autocomplete: "current-password" %>
+
+  <% if devise_mapping.rememberable? %>
+    <label class="remember">
+      <%= f.check_box :remember_me %>
+      <span>Remember me</span>
+    </label>
+  <% end %>
+
+  <div class="stack">
+    <%= f.submit "Sign in", class: "btn gold" %>
+  </div>
+<% end %>
+
+<div class="links">
+  <%= render "devise/shared/links" %>
+</div>

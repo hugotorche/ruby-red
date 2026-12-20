@@ -5,44 +5,58 @@ class MapPointsControllerTest < ActionDispatch::IntegrationTest
     @map_point = map_points(:one)
   end
 
-  test "should get index" do
+  test "the old list opens the book" do
+    sign_in users(:one)
     get map_points_url
-    assert_response :success
+    assert_redirected_to book_path("hugo")
   end
 
-  test "should get new" do
+  test "a guest cannot open the form" do
     get new_map_point_url
-    assert_response :success
+    assert_redirected_to new_user_session_path
   end
 
-  test "should create map_point" do
+  test "the owner adds a place in a city" do
+    sign_in users(:one)
+    Geocoder::Lookup::Test.add_stub(
+      "TeamLab, Tokyo, Japan",
+      [ { "coordinates" => [ 35.6, 139.7 ] } ]
+    )
+
     assert_difference("MapPoint.count") do
-      post map_points_url, params: { map_point: { city: @map_point.city, country: @map_point.country, date: @map_point.date, object: @map_point.object } }
+      post map_points_url, params: {
+        map_point: { name: "TeamLab", country: "JP", city: "Tokyo", kind: "see", short_description: "Book ahead" }
+      }
     end
 
-    assert_redirected_to map_point_url(MapPoint.last)
+    assert_redirected_to city_book_path("hugo", "tokyo")
+    follow_redirect!
+    assert_select "h2", "TeamLab"
   end
 
-  test "should show map_point" do
+  test "a place page opens its city" do
     get map_point_url(@map_point)
-    assert_response :success
+    assert_redirected_to city_book_path("hugo", "tokyo")
   end
 
-  test "should get edit" do
+  test "someone else cannot edit a place" do
+    sign_in users(:two)
     get edit_map_point_url(@map_point)
-    assert_response :success
+    assert_redirected_to book_path("lisa")
   end
 
-  test "should update map_point" do
-    patch map_point_url(@map_point), params: { map_point: { city: @map_point.city, country: @map_point.country, date: @map_point.date, object: @map_point.object } }
-    assert_redirected_to map_point_url(@map_point)
+  test "the owner updates the note" do
+    sign_in users(:one)
+    patch map_point_url(@map_point), params: { map_point: { short_description: "Go at opening" } }
+    assert_redirected_to city_book_path("hugo", "tokyo")
+    assert_equal "Go at opening", @map_point.reload.short_description
   end
 
-  test "should destroy map_point" do
+  test "the owner removes a place" do
+    sign_in users(:one)
     assert_difference("MapPoint.count", -1) do
       delete map_point_url(@map_point)
     end
-
-    assert_redirected_to map_points_url
+    assert_redirected_to book_path("hugo")
   end
 end

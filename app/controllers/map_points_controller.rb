@@ -1,81 +1,72 @@
 class MapPointsController < ApplicationController
   before_action :set_map_point, only: %i[ show edit update destroy ]
-  before_action :authenticate_user!, except: [:index, :show]
-  before_action :correct_user, only: [:edit, :update, :destroy]
+  before_action :authenticate_user!, except: %i[ index show ]
+  before_action :correct_user, only: %i[ edit update destroy ]
 
-  # GET /map_points or /map_points.json
   def index
-    @map_points = MapPoint.all
-    @map_points_sorted = MapPoint.all.order(start_date: :asc)
+    if user_signed_in?
+      redirect_to book_path(current_user.handle)
+    else
+      redirect_to root_path
+    end
   end
 
-  # GET /map_points/1 or /map_points/1.json
   def show
+    redirect_to city_book_path(@map_point.user.handle, @map_point.city_slug)
   end
 
-  # GET /map_points/new
   def new
-    #@map_point = MapPoint.new
-    @map_point = current_user.map_points.build map_point_params
+    @map_point = current_user.map_points.build(map_point_params)
+    @map_point.kind = "eat" if @map_point.kind.blank?
+    @map_point.normalize_country
   end
 
-  # GET /map_points/1/edit
   def edit
+    @map_point.assign_attributes(map_point_params) if params[:map_point].present?
+    @map_point.normalize_country
   end
 
-  # POST /map_points or /map_points.json
   def create
-    #@map_point = MapPoint.new(map_point_params)
     @map_point = current_user.map_points.build(map_point_params)
 
-    respond_to do |format|
-      if @map_point.save
-        format.html { redirect_to @map_point, notice: "Map point was successfully created." }
-        format.json { render :show, status: :created, location: @map_point }
-      else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @map_point.errors, status: :unprocessable_entity }
-      end
+    if @map_point.save
+      redirect_to city_book_path(current_user.handle, @map_point.city_slug), notice: "Saved."
+    else
+      render :new, status: :unprocessable_entity
     end
   end
 
-  # PATCH/PUT /map_points/1 or /map_points/1.json
   def update
-    respond_to do |format|
-      if @map_point.update(map_point_params)
-        format.html { redirect_to @map_point, notice: "Map point was successfully updated." }
-        format.json { render :show, status: :ok, location: @map_point }
-      else
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @map_point.errors, status: :unprocessable_entity }
-      end
+    if @map_point.update(map_point_params)
+      redirect_to city_book_path(current_user.handle, @map_point.city_slug), notice: "Saved."
+    else
+      render :edit, status: :unprocessable_entity
     end
   end
 
-  # DELETE /map_points/1 or /map_points/1.json
   def destroy
+    city_slug = @map_point.city_slug
+    city_name = @map_point.city
     @map_point.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to map_points_path, status: :see_other, notice: "Map point was successfully destroyed." }
-      format.json { head :no_content }
+    if current_user.map_points.exists?(city: city_name)
+      redirect_to city_book_path(current_user.handle, city_slug), status: :see_other, notice: "Removed."
+    else
+      redirect_to book_path(current_user.handle), status: :see_other, notice: "Removed."
     end
   end
 
   def correct_user
     @map_point = current_user.map_points.find_by(id: params[:id])
-    redirect_to map_points_path, notice: "Not Authorized To Edit This Point" if @map_point.nil?
+    redirect_to book_path(current_user.handle), notice: "That place is not yours." if @map_point.nil?
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_map_point
-      @map_point = MapPoint.find(params.expect(:id))
-    end
 
-    # Only allow a list of trusted parameters through.
-    def map_point_params
-      #params.expect(map_point: [ :country, :city, :latitude, :longitude, :start_date, :end_date, :short_description, :long_description, :user_id ])
-      params.fetch(:map_point, {}).permit(:country, :city, :latitude, :longitude, :start_date, :end_date, :short_description, :long_description, :user_id)
-    end
+  def set_map_point
+    @map_point = MapPoint.find(params.expect(:id))
+  end
+
+  def map_point_params
+    params.fetch(:map_point, {}).permit(:name, :country, :city, :kind, :short_description)
+  end
 end

@@ -1,0 +1,36 @@
+<% content_for :title, "#{@city_name} · #{@user.handle}" %>
+
+<p class="kicker"><%= link_to @user.handle, book_path(@user.handle), class: "text-link" %></p>
+<h1><%= @city_name %></h1>
+<p class="lead"><%= @places.first.country_label %></p>
+
+<div class="stack two">
+  <% if @owner %>
+    <%= link_to "Add a place", new_map_point_path(map_point: { country: @country_code, city: @city_name, kind: "eat" }), class: "btn gold" %>
+  <% end %>
+  <button type="button" class="btn" data-controller="copy" data-action="copy#copy">Copy link</button>
+</div>
+
+<% if @map_points.any? %>
+  <%= tag.div class: "city-map", data: { controller: "map", map_points_value: @map_points } %>
+<% else %>
+  <p class="lead">The map appears once a place is found.</p>
+<% end %>
+
+<ul class="places">
+  <% @places.each do |place| %>
+    <li class="place">
+      <p class="kind"><%= place.kind_label %></p>
+      <h2><%= place.name %></h2>
+      <% if place.short_description.present? %>
+        <p class="note"><%= place.short_description %></p>
+      <% end %>
+      <% if @owner %>
+        <div class="place-actions">
+          <%= link_to "Edit", edit_map_point_path(place), class: "btn" %>
+          <%= button_to "Remove", place, method: :delete, class: "btn quiet", form: { data: { turbo_confirm: "Remove this place?" } } %>
+        </div>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

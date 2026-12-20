@@ -1,9 +1,6 @@
-<% content_for :title, "New map point" %>
+<% content_for :title, "Add a place" %>
 
-<h1>New map point</h1>
-<br/>
+<p class="kicker">New place</p>
+<h1>Add a place</h1>
 <%= render "form", map_point: @map_point %>
-
-<br/>
-
-<%= link_to 'Back to Map Points', map_points_path, class:"btn btn-outline-dark" %>
+<p><%= link_to "Back to my cities", book_path(current_user.handle), class: "text-link" %></p>
