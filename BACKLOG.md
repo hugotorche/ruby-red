@@ -6,7 +6,7 @@ Each item still needs Hugo’s go-ahead before any build.
 
 ## Next
 
-1. **Name.** Hugo may rename Veast so the name matches the look. Do not rename until he picks the word.
+1. **Name.** Hugo is considering Locale, or Ruby after his racket Ruby Red. Do not rename until he picks the word.
 2. **Words.** The screens are simple English. Switch them if Hugo wants French.
 
 ## Not now
