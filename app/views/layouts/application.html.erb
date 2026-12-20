@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><%= content_for?(:title) ? yield(:title) : "Locale" %></title>
+    <title><%= content_for?(:title) ? yield(:title) : "Ruby Red" %></title>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
@@ -11,7 +11,7 @@
   </head>
   <body>
     <header class="top">
-      <%= link_to "Locale", root_path, class: "mark" %>
+      <%= link_to "Ruby Red", root_path, class: "mark" %>
       <nav class="top-nav">
         <% if user_signed_in? %>
           <%= link_to "My cities", book_path(current_user.handle) %>

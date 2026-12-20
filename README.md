@@ -1,6 +1,6 @@
 # README
 
-This is Locale, my first Rails app. It features a Leaflet JS map and CRUD table for map points. It also includes user management with devise gem and a terminal visual for fun!
+This is Ruby Red, my first Rails app. It features a Leaflet JS map and CRUD table for map points. It also includes user management with devise gem and a terminal visual for fun!
 
 * Ruby version
 3.2.2

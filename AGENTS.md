@@ -4,7 +4,7 @@ Loggi works on this repo and on `~/VSCode/log-pose`. Read this file, `BACKLOG.md
 
 ## What it is
 
-Locale is a shareable city book. A person keeps the places they would send a friend, one city at a time. The public pages are `/@handle` and `/@handle/city`, for example `/@hugo/tokyo`. This is not a world travel journal, and it is not Log Pose. The product name is Locale. The git repo, the Fly app, and https://rails-veast.fly.dev stay `rails-veast`.
+Ruby Red is a shareable city book. A person keeps the places they would send a friend, one city at a time. The public pages are `/@handle` and `/@handle/city`, for example `/@hugo/tokyo`. This is not a world travel journal, and it is not Log Pose. The product name is Ruby Red. The git repo, the Fly app, and https://rails-veast.fly.dev stay `rails-veast`.
 
 The stack stays: Rails 8, Ruby 3.2.2, Hotwire (Turbo and Stimulus), Devise, the `city-state` gem, Geocoder, Leaflet, SQLite in development, Neon Postgres in production through the Fly secret `DATABASE_URL`. That URL uses Neon's pooler, so production keeps `prepared_statements: false` in `config/database.yml`. Turning it back on aborts the boot migration. The models stay `users` and `map_points`. A user has a public `handle`. A map point is one place: `name`, `kind` (`eat`, `sleep`, or `see`), `country`, `city`, a short note in `short_description`, and coordinates filled by Geocoder on save. Dates and `long_description` remain in the table and stay off the screens.
 

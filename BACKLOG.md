@@ -19,3 +19,4 @@ Each item still needs Hugo’s go-ahead before any build.
 
 - 2026-12-20: city books on the existing Rails stack. See `FEATURES.md`.
 - 2026-12-20: the product name is Locale. The repo and the Fly address stay `rails-veast`.
+- 2026-12-20: Hugo picked Ruby Red. The repo and the Fly address stay `rails-veast`.
