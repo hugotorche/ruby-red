@@ -26,7 +26,7 @@ export default class extends Controller {
         radius: 11,
         color: "#1c2430",
         weight: 3,
-        fillColor: "#ffcc33",
+        fillColor: "#c8102e",
         fillOpacity: 1
       }).addTo(this.map).bindPopup(`<strong>${escapeHtml(point.name)}</strong><br>${escapeHtml(point.note || "")}`)
     })

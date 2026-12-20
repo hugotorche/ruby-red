@@ -1,4 +1,4 @@
-# rails-veast — feature log
+# ruby-red — feature log
 
 The journal starts with the city book. Older travel-log screens are not reconstructed here.
 
@@ -24,11 +24,18 @@ The journal starts with the city book. Older travel-log screens are not reconstr
 - **Date:** 2026-12-20
 - **Status:** shipped
 - **Shipped:** the product name is Ruby Red. It shows in the header, the page titles, and the vitrine card. The repo, the Fly app, and https://rails-veast.fly.dev stay `rails-veast`.
-- **Limits:** the address does not say Ruby Red. The buttons stay gold.
+- **Limits:** the address does not say Ruby Red.
+
+### Ruby address
+
+- **Date:** 2026-12-20
+- **Status:** shipped
+- **Shipped:** the Fly app and the public address are `ruby-red`. The GitHub repo is `ruby-red`. Buttons, the header dot, map pins, and the vitrine emblem use ruby `#c8102e`. Reset links use `ruby-red.fly.dev`.
+- **Limits:** the old Fly app `rails-veast` is not deleted. Mail still waits on `SMTP_ADDRESS`.
 
 ### Password form
 
 - **Date:** 2026-12-20
 - **Status:** shipped
-- **Shipped:** the reset form no longer crashes when mail is missing. It says mail is not connected. The link host for a future email is `rails-veast.fly.dev`.
+- **Shipped:** the reset form no longer crashes when mail is missing. It says mail is not connected. The link host for a future email is `ruby-red.fly.dev`.
 - **Limits:** no email is sent until `SMTP_ADDRESS` is set.

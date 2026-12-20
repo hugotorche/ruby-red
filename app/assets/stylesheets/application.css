@@ -1,7 +1,7 @@
 :root {
   --paper: #f6f0e4;
   --ink: #1c2430;
-  --gold: #ffcc33;
+  --ruby: #c8102e;
   --card: #fffdf8;
   --muted: #5c6770;
   color-scheme: light;
@@ -47,7 +47,7 @@ a { color: inherit; }
   margin-right: 8px;
   border: 3px solid var(--ink);
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--ruby);
 }
 
 .top-nav {
@@ -134,7 +134,7 @@ h2 { margin: 0; font-size: 28px; line-height: 1.15; }
   cursor: pointer;
 }
 
-.btn.gold, input.btn.gold { background: var(--gold); }
+.btn.ruby, input.btn.ruby { background: var(--ruby); color: var(--paper); }
 
 .btn.quiet { background: transparent; box-shadow: none; }
 
@@ -203,7 +203,8 @@ h2 { margin: 0; font-size: 28px; line-height: 1.15; }
   padding: 4px 10px;
   border: 3px solid var(--ink);
   border-radius: 999px;
-  background: var(--gold);
+  background: var(--ruby);
+  color: var(--paper);
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -263,7 +264,8 @@ h2 { margin: 0; font-size: 28px; line-height: 1.15; }
 }
 
 .choice input:checked + span {
-  background: var(--gold);
+  background: var(--ruby);
+  color: var(--paper);
   box-shadow: 4px 4px 0 var(--ink);
 }
 
@@ -288,10 +290,11 @@ h2 { margin: 0; font-size: 28px; line-height: 1.15; }
   padding: 12px 14px;
   border: 3px solid var(--ink);
   border-radius: 16px;
-  background: var(--gold);
+  background: var(--ruby);
+  color: var(--paper);
   font-weight: 800;
 }
 
-.flash.warn { background: #ffd2c2; }
+.flash.warn { background: #ffd2c2; color: var(--ink); }
 
 .errors ul, #error_explanation ul { margin: 8px 0 0; padding-left: 18px; }
