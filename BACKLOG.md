@@ -6,8 +6,7 @@ Each item still needs Hugo’s go-ahead before any build.
 
 ## Next
 
-1. **Name.** Hugo is considering Locale, or Ruby after his racket Ruby Red. Do not rename until he picks the word.
-2. **Words.** The screens are simple English. Switch them if Hugo wants French.
+1. **Words.** The screens are simple English. Switch them if Hugo wants French.
 
 ## Not now
 
@@ -18,3 +17,4 @@ Each item still needs Hugo’s go-ahead before any build.
 ## Shipped
 
 - 2026-12-20: city books on the existing Rails stack. See `FEATURES.md`.
+- 2026-12-20: the product name is Locale. The repo and the Fly address stay `rails-veast`.
