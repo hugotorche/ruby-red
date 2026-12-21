@@ -1,6 +1,8 @@
 Rails.application.routes.draw do
   devise_for :users, controllers: { passwords: "users/passwords" }
-  resources :map_points
+  resources :map_points do
+    member { post :confirm }
+  end
 
   # A person's book of towns, then one town. Example: /@hugo/morges
   get "/@:handle", to: "books#show", as: :book, constraints: { handle: /[A-Za-z0-9]{2,20}/ }

@@ -33,6 +33,13 @@ The journal starts with the city book. Older travel-log screens are not reconstr
 - **Shipped:** the Fly app and the public address are `ruby-red`. The GitHub repo is `ruby-red`. Buttons, the header dot, map pins, and the vitrine emblem use ruby `#c8102e`. Reset links use `ruby-red.fly.dev`.
 - **Limits:** the old Fly app `rails-veast` is not deleted. Mail still waits on `SMTP_ADDRESS`.
 
+### A town that stays current
+
+- **Date:** 2026-12-21
+- **Status:** shipped
+- **Shipped:** the town page leads with the town and the country. A visitor's button is Copy link. The owner marks a place Still there, or Gone. After 90 days the owner sees "Worth a check." An empty book is one Add a place button.
+- **Limits:** a place is not hidden from visitors when it is stale. Words stay English. Mail still waits.
+
 ### Simple add
 
 - **Date:** 2026-12-20

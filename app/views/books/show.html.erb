@@ -9,9 +9,9 @@
   </div>
 <% end %>
 
-<% if @groups.empty? %>
-  <p class="lead">No cities yet.</p>
-<% else %>
+<% if @groups.empty? && !@owner %>
+  <p class="lead">No places yet.</p>
+<% elsif @groups.any? %>
   <div class="tiles">
     <% @groups.each do |slug, places| %>
       <% place = places.first %>

@@ -1,7 +1,7 @@
 class MapPointsController < ApplicationController
-  before_action :set_map_point, only: %i[ show edit update destroy ]
+  before_action :set_map_point, only: %i[ show edit update destroy confirm ]
   before_action :authenticate_user!, except: %i[ index show ]
-  before_action :correct_user, only: %i[ edit update destroy ]
+  before_action :correct_user, only: %i[ edit update destroy confirm ]
 
   def index
     if user_signed_in?
@@ -44,14 +44,19 @@ class MapPointsController < ApplicationController
     end
   end
 
+  def confirm
+    @map_point.update_columns(confirmed_at: Time.current, updated_at: Time.current)
+    redirect_to city_book_path(current_user.handle, @map_point.city_slug), notice: "Still there."
+  end
+
   def destroy
     city_slug = @map_point.city_slug
     city_name = @map_point.city
     @map_point.destroy!
     if current_user.map_points.exists?(city: city_name)
-      redirect_to city_book_path(current_user.handle, city_slug), status: :see_other, notice: "Removed."
+      redirect_to city_book_path(current_user.handle, city_slug), status: :see_other, notice: "Gone."
     else
-      redirect_to book_path(current_user.handle), status: :see_other, notice: "Removed."
+      redirect_to book_path(current_user.handle), status: :see_other, notice: "Gone."
     end
   end
 

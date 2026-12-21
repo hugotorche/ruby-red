@@ -235,13 +235,25 @@ h2 { margin: 0; font-size: 28px; line-height: 1.15; }
   -webkit-line-clamp: 3;
 }
 
-.place-actions { display: flex; gap: 10px; margin-top: 14px; }
+.check {
+  margin: 12px 0 0;
+  font-weight: 800;
+}
 
-.place-actions > * { flex: 1; }
+.place-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
 
-.place-actions form { flex: 1; margin: 0; }
+.place-actions form { margin: 0; }
 
 .place-actions .btn, .place-actions button { width: 100%; }
+
+@media (min-width: 640px) {
+  .place-actions { grid-template-columns: 1fr 1fr 1fr; }
+}
 
 .label {
   display: block;

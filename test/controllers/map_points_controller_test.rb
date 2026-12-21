@@ -87,6 +87,29 @@ class MapPointsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Go at opening", @map_point.reload.short_description
   end
 
+  test "the owner marks a place still there" do
+    sign_in users(:one)
+    @map_point.update_columns(confirmed_at: 100.days.ago)
+    post confirm_map_point_url(@map_point)
+    assert_redirected_to city_book_path("hugo", "tokyo")
+    assert_operator @map_point.reload.confirmed_at, :>, 1.minute.ago
+  end
+
+  test "a stale place asks for a check" do
+    sign_in users(:one)
+    @map_point.update_columns(confirmed_at: 100.days.ago)
+    get city_book_path("hugo", "tokyo")
+    assert_select "p.check", "Worth a check."
+  end
+
+  test "someone else cannot mark a place" do
+    sign_in users(:two)
+    confirmed = @map_point.confirmed_at
+    post confirm_map_point_url(@map_point)
+    assert_redirected_to book_path("lisa")
+    assert_equal confirmed.to_i, @map_point.reload.confirmed_at.to_i
+  end
+
   test "the owner removes a place" do
     sign_in users(:one)
     assert_difference("MapPoint.count", -1) do

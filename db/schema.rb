@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_20_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_21_100000) do
   create_table "map_points", force: :cascade do |t|
     t.string "country"
     t.string "city"
@@ -25,6 +25,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_20_120000) do
     t.integer "user_id"
     t.string "name", null: false
     t.string "kind", default: "eat", null: false
+    t.datetime "confirmed_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.index ["user_id"], name: "index_map_points_on_user_id"
   end
 

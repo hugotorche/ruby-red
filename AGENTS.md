@@ -10,6 +10,8 @@ The aim is to earn money later. Do not add a price, a checkout, or Polar until H
 
 Adding a place from a town page asks for the name, Eat / Sleep / See, and a short note. The town is already known. Do not render the full city list of a country. From the book, with no town yet, the country is a select and the town is one text field.
 
+A town page leads with the town. The visitor's button is Copy link. The owner can mark a place Still there, which stores `confirmed_at`. After 90 days the place says "Worth a check." Gone removes it. An empty book for the owner is one Add a place button.
+
 The stack stays: Rails 8, Ruby 3.2.2, Hotwire (Turbo and Stimulus), Devise, the `city-state` gem, Geocoder, Leaflet, SQLite in development, Neon Postgres in production through the Fly secret `DATABASE_URL`. That URL uses Neon's pooler, so production keeps `prepared_statements: false` in `config/database.yml`. Turning it back on aborts the boot migration. The models stay `users` and `map_points`. A user has a public `handle`. A map point is one place: `name`, `kind` (`eat`, `sleep`, or `see`), `country`, `city`, a short note in `short_description`, and coordinates filled by Geocoder on save. Dates and `long_description` remain in the table and stay off the screens.
 
 The front door is the explanation, then the signed-in person’s cities. The old terminal page is still at `/home/log` and is not linked. `/map` and `/map/demo` redirect.
@@ -44,6 +46,5 @@ After a deploy, open https://ruby-red.fly.dev and https://ruby-red.fly.dev/up.
 
 - Do not commit the untracked `myapp/` directory.
 - Do not add payments, host booklets, or a creator plan until Hugo asks. The idea is noted in `BACKLOG.md`.
-- Do not build the “still there?” tap, or any other idea in the backlog, until Hugo picks it.
 - Do not change Log Pose from this repo.
 - Do not print `DATABASE_URL`, `RAILS_MASTER_KEY`, or `FLY_API_TOKEN`.

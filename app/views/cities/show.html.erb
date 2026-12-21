@@ -1,14 +1,14 @@
 <% content_for :title, "#{@city_name} · #{@user.handle}" %>
 
-<p class="kicker"><%= link_to @user.handle, book_path(@user.handle), class: "text-link" %></p>
+<p class="kicker"><%= @places.first.country_label %></p>
 <h1><%= @city_name %></h1>
-<p class="lead"><%= @places.first.country_label %></p>
+<p class="lead"><%= link_to @user.handle, book_path(@user.handle), class: "text-link" %></p>
 
 <div class="stack two">
   <% if @owner %>
     <%= link_to "Add a place", new_map_point_path(map_point: { country: @country_code, city: @city_name, kind: "eat" }), class: "btn ruby" %>
   <% end %>
-  <button type="button" class="btn" data-controller="copy" data-action="copy#copy">Copy link</button>
+  <button type="button" class="btn <%= "ruby" unless @owner %>" data-controller="copy" data-action="copy#copy">Copy link</button>
 </div>
 
 <% if @map_points.any? %>
@@ -26,9 +26,13 @@
         <p class="note"><%= place.short_description %></p>
       <% end %>
       <% if @owner %>
+        <% if place.stale? %>
+          <p class="check">Worth a check.</p>
+        <% end %>
         <div class="place-actions">
+          <%= button_to "Still there", confirm_map_point_path(place), method: :post, class: "btn #{place.stale? ? "ruby" : ""}" %>
           <%= link_to "Edit", edit_map_point_path(place), class: "btn" %>
-          <%= button_to "Remove", place, method: :delete, class: "btn quiet", form: { data: { turbo_confirm: "Remove this place?" } } %>
+          <%= button_to "Gone", place, method: :delete, class: "btn quiet", form: { data: { turbo_confirm: "This place is gone?" } } %>
         </div>
       <% end %>
     </li>

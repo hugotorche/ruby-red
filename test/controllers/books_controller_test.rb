@@ -6,8 +6,11 @@ class BooksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Tokyo"
     assert_select "h2", "Sushi Dai"
+    assert_select "p.kicker", "Japan"
     assert_no_match "hugo@example.com", response.body
     assert_select "a", { count: 0, text: "Edit" }
+    assert_select "button", { count: 0, text: "Still there" }
+    assert_select "button", { count: 0, text: "Gone" }
   end
 
   test "the book lists each city once" do
@@ -22,6 +25,24 @@ class BooksControllerTest < ActionDispatch::IntegrationTest
     get city_book_path("hugo", "tokyo")
     assert_select "a", "Edit"
     assert_select "a", "Add a place"
+    assert_select "button", "Still there"
+    assert_select "button", "Gone"
+    assert_select "p.check", { count: 0, text: "Worth a check." }
+  end
+
+  test "an empty book shows one button" do
+    sign_in users(:two)
+    get book_path("lisa")
+    assert_response :success
+    assert_select "a.btn", "Add a place"
+    assert_select "p.lead", { count: 0, text: "No places yet." }
+  end
+
+  test "a visitor with no places sees a short line" do
+    get book_path("lisa")
+    assert_response :success
+    assert_select "p.lead", "No places yet."
+    assert_select "a", { count: 0, text: "Add a place" }
   end
 
   test "an unknown person is missing" do

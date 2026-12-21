@@ -1,5 +1,6 @@
 class MapPoint < ApplicationRecord
   KINDS = %w[eat sleep see].freeze
+  STALE_AFTER = 90.days
 
   belongs_to :user
 
@@ -13,6 +14,7 @@ class MapPoint < ApplicationRecord
 
   before_validation :normalize_country
   before_validation :assign_coordinates, if: :should_geocode?
+  before_validation :stamp_confirmation, on: :create
 
   def normalize_country
     code = resolved_country_code
@@ -47,7 +49,15 @@ class MapPoint < ApplicationRecord
     kind.to_s.capitalize
   end
 
+  def stale?
+    confirmed_at.blank? || confirmed_at < STALE_AFTER.ago
+  end
+
   private
+
+  def stamp_confirmation
+    self.confirmed_at ||= Time.current
+  end
 
   def resolved_country_code
     return if country.blank?
