@@ -4,13 +4,13 @@ Loggi works on this repo and on `~/VSCode/log-pose`. Read this file, `BACKLOG.md
 
 ## What it is
 
-Ruby Red is a shareable city book. A person keeps the few places they would send a friend, one small town at a time. The public pages are `/@handle` and `/@handle/city`, for example `/@hugo/morges`. Small towns come before capitals. Switzerland is the case Hugo named: people turn over, and in some areas a good place is hard to find. The town page is what you send instead of a Google Maps list. This is not a world travel journal, and it is not Log Pose. The product name is Ruby Red. The git repo is `hugotorche/ruby-red`. The Fly app is `ruby-red` at https://ruby-red.fly.dev. The old app `rails-veast` is still on Fly and is no longer deployed.
+Ruby Red is a shareable city book. A person keeps the few places they would send a friend, one small town at a time. The public pages are `/@handle` and `/@handle/city`, for example `/@hugo/morges`. Keep that example. Zurich is only the photo on the vitrine. Small towns come before capitals. Switzerland is the case Hugo named: people turn over, and in some areas a good place is hard to find. The town page is what you send instead of a Google Maps list. This is not a world travel journal, and it is not Log Pose. The product name is Ruby Red. The git repo is `hugotorche/ruby-red`. The Fly app is `ruby-red` at https://ruby-red.fly.dev. The old app `rails-veast` is still on Fly and is no longer deployed.
 
 The aim is to earn money later. Do not add a price, a checkout, or Polar until Hugo asks. The page has to be worth sending before it can be sold. A later path is a booklet for hosts and small hotels, or a town page someone pays to keep current.
 
 Adding a place from a town page asks for the name, Eat / Sleep / See, and a short note. The town is already known. Do not render the full city list of a country. From the book, with no town yet, the country is a select and the town is one text field.
 
-A town page leads with the town. The visitor's button is Copy link. The owner can mark a place Still there, which stores `confirmed_at`. After 90 days the place says "Worth a check." Gone removes it. An empty book for the owner is one Add a place button.
+A town page leads with the town. The visitor's button is Copy link. The owner can mark a place Still there, which stores `confirmed_at`. After 90 days the owner sees "Worth a check." Visitors still see a stale place. Gone removes it. An empty book for the owner is one Add a place button. A city URL with no places still 404s.
 
 The stack stays: Rails 8, Ruby 3.2.2, Hotwire (Turbo and Stimulus), Devise, the `city-state` gem, Geocoder, Leaflet, SQLite in development, Neon Postgres in production through the Fly secret `DATABASE_URL`. That URL uses Neon's pooler, so production keeps `prepared_statements: false` in `config/database.yml`. Turning it back on aborts the boot migration. The models stay `users` and `map_points`. A user has a public `handle`. A map point is one place: `name`, `kind` (`eat`, `sleep`, or `see`), `country`, `city`, a short note in `short_description`, and coordinates filled by Geocoder on save. Dates and `long_description` remain in the table and stay off the screens.
 
@@ -22,7 +22,7 @@ Big type, one column, thick borders, ruby (`#c8102e`) and navy, large buttons. T
 
 ## Deploy
 
-The Fly app is `ruby-red`, region `fra`, one shared CPU, 1 GB. The machine sleeps when idle (`min_machines_running = 0`). The address is https://ruby-red.fly.dev. Do not add a second machine to this app. The old Fly app `rails-veast` still exists and is not deleted. Heroku is the old host. The README still mentions Heroku. Do not treat the README as the deploy guide.
+The Fly app is `ruby-red`, region `fra`, one shared CPU, 1 GB. The machine sleeps when idle (`min_machines_running = 0`). The address is https://ruby-red.fly.dev. Do not add a second machine to this app. The old Fly app `rails-veast` still exists and is not deleted. Heroku is the old host. The README is the short public description. Do not treat it as the deploy guide.
 
 A push to `main` deploys. `.github/workflows/fly.yml` runs `flyctl deploy --remote-only --ha=false --yes`. flyctl is pinned to 0.4.118. The GitHub secret `FLY_API_TOKEN` is a Fly deploy token for this app only. It is not the log-pose token and not the Radikan token.
 

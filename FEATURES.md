@@ -16,6 +16,7 @@ The journal starts with the city book. Older travel-log screens are not reconstr
 
 - **Date:** 2026-12-20
 - **Status:** shipped
+- **Commit:** `688e1dd`
 - **Shipped:** the product name is Locale. It shows in the header, the page titles, and the vitrine card. The repo, the Fly app, and https://rails-veast.fly.dev stay `rails-veast`.
 - **Limits:** the address does not say Locale.
 
@@ -23,6 +24,7 @@ The journal starts with the city book. Older travel-log screens are not reconstr
 
 - **Date:** 2026-12-20
 - **Status:** shipped
+- **Commit:** `d91aa4b`
 - **Shipped:** the product name is Ruby Red. It shows in the header, the page titles, and the vitrine card. The repo, the Fly app, and https://rails-veast.fly.dev stay `rails-veast`.
 - **Limits:** the address does not say Ruby Red.
 
@@ -30,6 +32,7 @@ The journal starts with the city book. Older travel-log screens are not reconstr
 
 - **Date:** 2026-12-20
 - **Status:** shipped
+- **Commit:** `8cf891e`
 - **Shipped:** the Fly app and the public address are `ruby-red`. The GitHub repo is `ruby-red`. Buttons, the header dot, map pins, and the vitrine emblem use ruby `#c8102e`. Reset links use `ruby-red.fly.dev`.
 - **Limits:** the old Fly app `rails-veast` is not deleted. Mail still waits on `SMTP_ADDRESS`.
 
@@ -37,6 +40,7 @@ The journal starts with the city book. Older travel-log screens are not reconstr
 
 - **Date:** 2026-12-21
 - **Status:** shipped
+- **Commit:** `ab5efd2`
 - **Shipped:** the town page leads with the town and the country. A visitor's button is Copy link. The owner marks a place Still there, or Gone. After 90 days the owner sees "Worth a check." An empty book is one Add a place button.
 - **Limits:** a place is not hidden from visitors when it is stale. Words stay English. Mail still waits.
 
@@ -44,6 +48,7 @@ The journal starts with the city book. Older travel-log screens are not reconstr
 
 - **Date:** 2026-12-20
 - **Status:** shipped
+- **Commit:** `2505bde`
 - **Shipped:** from a town, Add a place asks for the name, Eat / Sleep / See, and a note. The town stays put. From the book, the town is one text field. The home example is `/@hugo/morges`.
 - **Limits:** an existing place does not yet have a separate way to move to another town. Words stay English. Mail still waits.
 
@@ -51,6 +56,7 @@ The journal starts with the city book. Older travel-log screens are not reconstr
 
 - **Date:** 2026-12-20
 - **Status:** shipped
+- **Commit:** `66ca9da`
 - **Shipped:** the add form opens. Country files for city-state are built into the image, and the runtime user can read them.
 - **Limits:** the city list is still the full list for the chosen country.
 
@@ -58,5 +64,6 @@ The journal starts with the city book. Older travel-log screens are not reconstr
 
 - **Date:** 2026-12-20
 - **Status:** shipped
+- **Commit:** `9858a72`
 - **Shipped:** the reset form no longer crashes when mail is missing. It says mail is not connected. The link host for a future email is `ruby-red.fly.dev`.
 - **Limits:** no email is sent until `SMTP_ADDRESS` is set.

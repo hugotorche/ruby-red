@@ -1,6 +1,6 @@
 # ruby-red — backlog
 
-Dated 2026-12-20. The app is a city book: `/@handle` and `/@handle/city`.
+Dated 2026-12-21. The app is a city book: `/@handle` and `/@handle/city`.
 
 Each item still needs Hugo’s go-ahead before any build.
 

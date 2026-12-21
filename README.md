@@ -1,14 +1,7 @@
-# README
+# Ruby Red
 
-This is Ruby Red, my first Rails app. It features a Leaflet JS map and CRUD table for map points. It also includes user management with devise gem and a terminal visual for fun!
+A shareable city book. A few places in one small town, the page you send instead of a long list.
 
-* Ruby version
-3.2.2
+https://ruby-red.fly.dev
 
-* Database
-Map Points
-User
-
-* Deployment
-Heroku
-https://railsveast-648fe0bd4b67.herokuapp.com/map/demo
+Ruby 3.2.2. Rails 8. SQLite in development, Postgres in production.
