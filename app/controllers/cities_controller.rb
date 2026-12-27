@@ -1,7 +1,7 @@
 class CitiesController < ApplicationController
   def show
     @user = User.find_by!(handle: params[:handle].to_s.downcase)
-    @places = @user.map_points.where.not(city: nil).select { |point| point.city_slug == params[:city] }
+    @places = @user.map_points.includes(:source_user).where.not(city: nil).select { |point| point.city_slug == params[:city] }
     raise ActiveRecord::RecordNotFound if @places.empty?
 
     @places = @places.sort_by { |point| [ MapPoint::KINDS.index(point.kind) || 9, point.name.to_s.downcase ] }

@@ -2,6 +2,9 @@
 
 <p class="kicker">Welcome back</p>
 <h1>Sign in</h1>
+<% if session[:pending_save_place_id].present? %>
+  <p class="lead">Then this place is saved.</p>
+<% end %>
 
 <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
   <label class="label" for="user_email">Email</label>

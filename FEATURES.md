@@ -2,6 +2,15 @@
 
 The journal starts with the city book. Older travel-log screens are not reconstructed here.
 
+## Ready for review
+
+### Save a shared place
+
+- **Date:** 2026-12-27
+- **Status:** ready for review
+- **Change:** a visitor on a shared town page can Save a place into their own book for the same town. The copy keeps the name, Eat / Sleep / See, the note, and the pin. It credits the original author with a link back to that town page. A signed-out visitor signs in or creates an account, then the save finishes. A second Save does not add another copy. Only the owner can edit or remove their places.
+- **Limits:** words stay English. Mail still waits. The original place can later be marked Gone; the saved copy stays.
+
 ## Shipped
 
 ### City book

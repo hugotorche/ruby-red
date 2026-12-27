@@ -11,6 +11,7 @@ class BooksControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", { count: 0, text: "Edit" }
     assert_select "button", { count: 0, text: "Still there" }
     assert_select "button", { count: 0, text: "Gone" }
+    assert_select "button", "Save"
   end
 
   test "the book lists each city once" do

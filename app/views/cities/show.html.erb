@@ -25,6 +25,9 @@
       <% if place.short_description.present? %>
         <p class="note"><%= place.short_description %></p>
       <% end %>
+      <% if place.source_user %>
+        <p class="from">From <%= link_to place.source_user.handle, place.source_town_alive? ? city_book_path(place.source_user.handle, place.city_slug) : book_path(place.source_user.handle), class: "text-link" %></p>
+      <% end %>
       <% if @owner %>
         <% if place.stale? %>
           <p class="check">Worth a check.</p>
@@ -33,6 +36,15 @@
           <%= button_to "Still there", confirm_map_point_path(place), method: :post, class: "btn #{place.stale? ? "ruby" : ""}" %>
           <%= link_to "Edit", edit_map_point_path(place), class: "btn" %>
           <%= button_to "Gone", place, method: :delete, class: "btn quiet", form: { data: { turbo_confirm: "This place is gone?" } } %>
+        </div>
+      <% else %>
+        <div class="place-actions one">
+          <% saved = user_signed_in? ? place.saved_copy_for(current_user) : nil %>
+          <% if saved %>
+            <%= link_to "Saved", city_book_path(current_user.handle, saved.city_slug), class: "btn" %>
+          <% else %>
+            <%= button_to "Save", save_map_point_path(place), method: :post, class: "btn ruby" %>
+          <% end %>
         </div>
       <% end %>
     </li>

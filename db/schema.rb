@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_21_100000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_27_230000) do
   create_table "map_points", force: :cascade do |t|
     t.string "country"
     t.string "city"
@@ -26,6 +26,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_21_100000) do
     t.string "name", null: false
     t.string "kind", default: "eat", null: false
     t.datetime "confirmed_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.integer "source_user_id"
+    t.integer "source_place_id"
+    t.index ["source_place_id"], name: "index_map_points_on_source_place_id"
+    t.index ["source_user_id"], name: "index_map_points_on_source_user_id"
+    t.index ["user_id", "source_place_id"], name: "index_map_points_on_user_and_source_place", unique: true, where: "source_place_id IS NOT NULL"
     t.index ["user_id"], name: "index_map_points_on_user_id"
   end
 
@@ -42,4 +47,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_21_100000) do
     t.index ["handle"], name: "index_users_on_handle", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
+
+  add_foreign_key "map_points", "users", column: "source_user_id", on_delete: :nullify
 end
