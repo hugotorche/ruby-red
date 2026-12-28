@@ -240,6 +240,11 @@ h2 { margin: 0; font-size: 28px; line-height: 1.15; }
   font-weight: 800;
 }
 
+.from {
+  margin: 10px 0 0;
+  font-weight: 800;
+}
+
 .place-actions {
   display: grid;
   grid-template-columns: 1fr;
@@ -253,6 +258,7 @@ h2 { margin: 0; font-size: 28px; line-height: 1.15; }
 
 @media (min-width: 640px) {
   .place-actions { grid-template-columns: 1fr 1fr 1fr; }
+  .place-actions.one { grid-template-columns: 1fr; }
 }
 
 .label {

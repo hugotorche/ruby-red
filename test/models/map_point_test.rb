@@ -13,6 +13,16 @@ class MapPointTest < ActiveSupport::TestCase
     assert_in_delta 139.77, point.longitude.to_f, 0.001
   end
 
+  test "a visitor copy keeps the pin and the original author" do
+    copy = map_points(:one).save_copy_for(users(:two))
+    assert copy.persisted?, copy.errors.full_messages.to_sentence
+    assert_equal users(:two).id, copy.user_id
+    assert_equal map_points(:one).id, copy.source_place_id
+    assert_equal users(:one).id, copy.source_user_id
+    assert_in_delta 35.665, copy.latitude.to_f, 0.001
+    assert_equal copy, map_points(:one).save_copy_for(users(:two))
+  end
+
   test "an unknown city is rejected" do
     Geocoder::Lookup::Test.add_stub(
       "Somewhere, Not A Real City, Japan",

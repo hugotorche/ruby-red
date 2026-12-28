@@ -1,7 +1,10 @@
 Rails.application.routes.draw do
   devise_for :users, controllers: { passwords: "users/passwords" }
   resources :map_points do
-    member { post :confirm }
+    member do
+      post :confirm
+      post :save
+    end
   end
 
   # A person's book of towns, then one town. Example: /@hugo/morges

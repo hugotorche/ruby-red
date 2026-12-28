@@ -1,6 +1,6 @@
 class MapPointsController < ApplicationController
-  before_action :set_map_point, only: %i[ show edit update destroy confirm ]
-  before_action :authenticate_user!, except: %i[ index show ]
+  before_action :set_map_point, only: %i[ show edit update destroy confirm save ]
+  before_action :authenticate_user!, except: %i[ index show save ]
   before_action :correct_user, only: %i[ edit update destroy confirm ]
 
   def index
@@ -47,6 +47,27 @@ class MapPointsController < ApplicationController
   def confirm
     @map_point.update_columns(confirmed_at: Time.current, updated_at: Time.current)
     redirect_to city_book_path(current_user.handle, @map_point.city_slug), notice: "Still there."
+  end
+
+  def save
+    unless user_signed_in?
+      session[:pending_save_place_id] = @map_point.id
+      redirect_to new_user_session_path, notice: "Sign in to save."
+      return
+    end
+
+    if current_user.id == @map_point.user_id
+      redirect_to city_book_path(current_user.handle, @map_point.city_slug)
+      return
+    end
+
+    copy = @map_point.save_copy_for(current_user)
+    if copy&.persisted?
+      notice = copy.previously_new_record? ? "Saved." : "Already in your book."
+      redirect_to city_book_path(current_user.handle, copy.city_slug), notice: notice
+    else
+      redirect_to city_book_path(@map_point.user.handle, @map_point.city_slug), alert: "That place could not be saved."
+    end
   end
 
   def destroy

@@ -3,6 +3,7 @@ class MapPoint < ApplicationRecord
   STALE_AFTER = 90.days
 
   belongs_to :user
+  belongs_to :source_user, class_name: "User", optional: true
 
   validates :name, presence: true, length: { maximum: 60 }
   validates :country, presence: true
@@ -53,6 +54,55 @@ class MapPoint < ApplicationRecord
     confirmed_at.blank? || confirmed_at < STALE_AFTER.ago
   end
 
+  def origin_place_id
+    source_place_id.presence || id
+  end
+
+  def origin_user_id
+    source_user_id.presence || user_id
+  end
+
+  def saved_copy_for(other_user)
+    return if other_user.blank?
+    return self if user_id == other_user.id
+
+    other_user.map_points.find_by(source_place_id: origin_place_id) ||
+      other_user.map_points.where(country: country, city: city).detect { |point| point.name.to_s.casecmp?(name.to_s) }
+  end
+
+  def saved_by?(other_user)
+    saved_copy_for(other_user).present?
+  end
+
+  def save_copy_for(other_user)
+    return self if other_user.blank? || user_id == other_user.id
+
+    existing = saved_copy_for(other_user)
+    return existing if existing
+
+    copy = other_user.map_points.build(
+      name: name,
+      kind: kind,
+      country: country,
+      city: city,
+      short_description: short_description,
+      latitude: latitude,
+      longitude: longitude,
+      source_place_id: origin_place_id,
+      source_user_id: origin_user_id
+    )
+    copy.save
+    copy
+  rescue ActiveRecord::RecordNotUnique
+    saved_copy_for(other_user)
+  end
+
+  def source_town_alive?
+    return false if source_user.blank?
+
+    source_user.map_points.any? { |point| point.city_slug == city_slug }
+  end
+
   private
 
   def stamp_confirmation
@@ -67,6 +117,8 @@ class MapPoint < ApplicationRecord
   end
 
   def should_geocode?
+    return false if source_place_id.present? && latitude.present? && longitude.present?
+
     name_changed? || city_changed? || country_changed? || latitude.blank? || longitude.blank?
   end
 

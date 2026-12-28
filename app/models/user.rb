@@ -5,6 +5,7 @@ class User < ApplicationRecord
          :recoverable, :rememberable, :validatable
 
   has_many :map_points, dependent: :destroy
+  has_many :sourced_map_points, class_name: "MapPoint", foreign_key: :source_user_id, dependent: :nullify
 
   def self.mail_delivery_enabled?
     !Rails.env.production? || ENV["SMTP_ADDRESS"].present?
