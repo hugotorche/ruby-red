@@ -7,6 +7,7 @@ one:
   short_description: Worth the queue
   latitude: 35.665
   longitude: 139.770
+  position: 1
 
 two:
   user: one
@@ -17,3 +18,4 @@ two:
   short_description: Get there early
   latitude: 48.871
   longitude: 2.362
+  position: 1

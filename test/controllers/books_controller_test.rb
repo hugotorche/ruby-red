@@ -29,6 +29,7 @@ class BooksControllerTest < ActionDispatch::IntegrationTest
     assert_select "button", "Still there"
     assert_select "button", "Gone"
     assert_select "p.check", { count: 0, text: "Worth a check." }
+    assert_select "button.order-handle", count: 0
   end
 
   test "an empty book shows one button" do

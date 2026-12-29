@@ -16,6 +16,45 @@ class MapPoint < ApplicationRecord
   before_validation :normalize_country
   before_validation :assign_coordinates, if: :should_geocode?
   before_validation :stamp_confirmation, on: :create
+  before_validation :assign_position, on: :create
+  before_validation :reposition_if_town_changed, on: :update
+
+  def self.for_town(user, city_slug)
+    user.map_points.includes(:source_user).where.not(city: nil)
+        .select { |point| point.city_slug == city_slug }
+        .sort_by { |point| [ point.position.to_i, point.id ] }
+  end
+
+  def self.rewrite_town_order(user, city_slug, place_ids)
+    places = for_town(user, city_slug)
+    ids = Array(place_ids).map(&:to_i)
+    expected = places.map(&:id)
+    return false if ids.empty? || ids.uniq.size != ids.size || ids.sort != expected.sort
+
+    transaction do
+      ids.each_with_index do |id, index|
+        where(id: id, user_id: user.id).update_all(position: index + 1, updated_at: Time.current)
+      end
+    end
+    true
+  end
+
+  def move_in_town(direction)
+    siblings = self.class.for_town(user, city_slug)
+    index = siblings.index { |point| point.id == id }
+    return false if index.nil?
+
+    swap_with = direction.to_s == "up" ? index - 1 : index + 1
+    return false unless swap_with.between?(0, siblings.size - 1)
+
+    other = siblings[swap_with]
+    self.class.transaction do
+      current_position = position
+      update_columns(position: other.position, updated_at: Time.current)
+      other.update_columns(position: current_position, updated_at: Time.current)
+    end
+    true
+  end
 
   def normalize_country
     code = resolved_country_code
@@ -107,6 +146,24 @@ class MapPoint < ApplicationRecord
 
   def stamp_confirmation
     self.confirmed_at ||= Time.current
+  end
+
+  def assign_position
+    return if user.blank? || city.blank?
+    return if position.present? && position.positive?
+
+    self.position = next_town_position
+  end
+
+  def reposition_if_town_changed
+    return unless city_changed? || country_changed?
+
+    self.position = next_town_position
+  end
+
+  def next_town_position
+    siblings = user.map_points.where.not(id: id).select { |point| point.city_slug == city_slug }
+    (siblings.map { |point| point.position.to_i }.max || 0) + 1
   end
 
   def resolved_country_code
