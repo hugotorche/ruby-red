@@ -21,6 +21,7 @@ gem "thruster", require: false
 
 gem 'city-state'
 gem 'geocoder', '~> 1.8', '>= 1.8.5'
+gem "rqrcode", "~> 2.2"
 
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"

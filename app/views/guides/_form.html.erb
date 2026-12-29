@@ -1,0 +1,50 @@
+<%= form_with(model: guide) do |form| %>
+  <% if guide.errors.any? %>
+    <div class="errors" role="alert">
+      <p><%= pluralize(guide.errors.count, "thing") %> to fix:</p>
+      <ul>
+        <% guide.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <label class="label" for="guide_name">Lodging name</label>
+  <%= form.text_field :name, class: "field", placeholder: "Lake house", autocomplete: "off", required: true %>
+
+  <% if guide.persisted? %>
+    <p class="label">Town</p>
+    <p class="town"><%= guide.city %><span><%= guide.country_label %></span></p>
+  <% else %>
+    <label class="label" for="guide_country">Country</label>
+    <%= form.select :country, guide.countries.invert.sort, { prompt: "Pick a country" }, { class: "field", required: true } %>
+
+    <label class="label" for="guide_city">Town</label>
+    <%= form.text_field :city, class: "field", placeholder: "Morges", autocomplete: "off", required: true %>
+  <% end %>
+
+  <label class="label" for="guide_welcome_note">A short welcome</label>
+  <%= form.text_field :welcome_note, class: "field", placeholder: "The keys are in the box by the door", maxlength: 160 %>
+
+  <% if guide.persisted? %>
+    <p class="label">Practical info</p>
+    <p class="hint">Anyone with the link can see what you write here. Leave a field empty to hide it from guests.</p>
+
+    <label class="label" for="guide_arrival">Arrival</label>
+    <%= form.text_area :arrival, class: "field area", rows: 3, maxlength: 400, placeholder: "Check-in from 16:00" %>
+
+    <label class="label" for="guide_wifi">Wifi</label>
+    <%= form.text_area :wifi, class: "field area", rows: 3, maxlength: 400, placeholder: "Network and password" %>
+
+    <label class="label" for="guide_parking">Parking</label>
+    <%= form.text_area :parking, class: "field area", rows: 3, maxlength: 400, placeholder: "One space behind the house" %>
+
+    <label class="label" for="guide_house_rules">House rules</label>
+    <%= form.text_area :house_rules, class: "field area", rows: 3, maxlength: 400, placeholder: "No shoes inside" %>
+  <% end %>
+
+  <div class="stack">
+    <%= form.submit guide.persisted? ? "Save guide" : "Create guide", class: "btn ruby" %>
+  </div>
+<% end %>

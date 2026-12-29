@@ -3,4 +3,10 @@
 <p class="kicker">New place</p>
 <h1>Add a place</h1>
 <%= render "form", map_point: @map_point %>
-<p><%= link_to "Back to my cities", book_path(current_user.handle), class: "text-link" %></p>
+<p>
+  <% if @map_point.guide %>
+    <%= link_to "Back to #{@map_point.guide.name}", guide_book_path(current_user.handle, @map_point.guide.slug), class: "text-link" %>
+  <% else %>
+    <%= link_to "Back to my cities", book_path(current_user.handle), class: "text-link" %>
+  <% end %>
+</p>

@@ -1,0 +1,6 @@
+<% content_for :title, "Add a lodging" %>
+
+<p class="kicker">Guest guide</p>
+<h1>Add a lodging</h1>
+<%= render "form", guide: @guide %>
+<p><%= link_to "Back to my cities", book_path(current_user.handle), class: "text-link" %></p>
