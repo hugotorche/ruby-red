@@ -20,11 +20,14 @@ class CitiesControllerTest < ActionDispatch::IntegrationTest
   test "the owner sees reorder controls" do
     sign_in users(:one)
     get city_book_path("hugo", "tokyo")
-    assert_select "button.order-handle", text: "Move", count: 3
-    assert_select "button", text: "Up", count: 3
-    assert_select "button", text: "Down", count: 3
-    assert_select "button[disabled]", text: "Up"
-    assert_select "button[disabled]", text: "Down"
+    assert_select "button.order-handle", count: 3
+    assert_select "button[aria-label='Move Sushi Dai up'][disabled]"
+    assert_select "button[aria-label='Move Shinjuku Gyoen down'][disabled]"
+    assert_select "button[aria-label='Move Afuri up']"
+    assert_select "button[aria-label='Move Afuri down']"
+    assert_select "button", { count: 0, text: "Move" }
+    assert_select "button", { count: 0, text: "Up" }
+    assert_select "button", { count: 0, text: "Down" }
   end
 
   test "a visitor sees the owner order and no reorder controls" do
@@ -35,8 +38,7 @@ class CitiesControllerTest < ActionDispatch::IntegrationTest
     get city_book_path("hugo", "tokyo")
     assert_equal [ "Afuri", "Shinjuku Gyoen", "Sushi Dai" ], css_select("h2").map(&:text)
     assert_select "button.order-handle", count: 0
-    assert_select "button", { count: 0, text: "Up" }
-    assert_select "button", { count: 0, text: "Down" }
+    assert_select "button[aria-label^='Move ']", count: 0
     assert_select "button", "Save"
   end
 

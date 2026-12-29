@@ -8,7 +8,7 @@ The journal starts with the city book. Older travel-log screens are not reconstr
 
 - **Date:** 2026-12-29
 - **Status:** ready for review
-- **Change:** the owner can change the order of places in one of their towns. Move drags a place on a phone or a desktop. Up and Down work with a keyboard. The order is stored in `position`. Visitors see that same order and cannot change it. Existing places keep the order they already had: Eat, then Sleep, then See, then the name. A new place, including a place saved from a friend's town, goes to the end.
+- **Change:** the owner can change the order of places in one of their towns. A small handle beside the title drags a place on a phone or a desktop. Small up and down arrows do the same move, including with a keyboard. The order is stored in `position`. Visitors see that same order and cannot change it. Existing places keep the order they already had: Eat, then Sleep, then See, then the name. A new place, including a place saved from a friend's town, goes to the end.
 - **Limits:** words stay English. Mail still waits. The town page is one list, so a move can put a See above an Eat.
 
 ## Shipped

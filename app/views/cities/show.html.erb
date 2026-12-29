@@ -18,15 +18,26 @@
 <% end %>
 
 <% reorderable = @owner && @places.size > 1 %>
-<% if reorderable %>
-  <p class="hint">Move a place, or use Up and Down.</p>
-<% end %>
 
 <ul class="places"<% if reorderable %> data-controller="reorder" data-reorder-url-value="<%= city_order_path(@user.handle, params[:city]) %>"<% end %>>
   <% @places.each_with_index do |place, index| %>
     <li class="place" id="place-<%= place.id %>" data-place-id="<%= place.id %>">
-      <p class="kind"><%= place.kind_label %></p>
-      <h2><%= place.name %></h2>
+      <div class="place-head">
+        <div>
+          <p class="kind"><%= place.kind_label %></p>
+          <h2><%= place.name %></h2>
+        </div>
+        <% if reorderable %>
+          <div class="place-order">
+            <button type="button" class="icon-btn order-handle" aria-label="Drag <%= place.name %> to a new spot">
+              <span class="grip" aria-hidden="true"></span>
+            </button>
+            <% moved_here = flash[:moved_place_id].to_i == place.id %>
+            <%= button_to "↑", move_map_point_path(place, direction: "up"), method: :post, class: "icon-btn", disabled: index.zero?, autofocus: moved_here && index.positive?, aria: { label: "Move #{place.name} up" } %>
+            <%= button_to "↓", move_map_point_path(place, direction: "down"), method: :post, class: "icon-btn", disabled: index == @places.size - 1, autofocus: moved_here && index.zero?, aria: { label: "Move #{place.name} down" } %>
+          </div>
+        <% end %>
+      </div>
       <% if place.short_description.present? %>
         <p class="note"><%= place.short_description %></p>
       <% end %>
@@ -36,14 +47,6 @@
       <% if @owner %>
         <% if place.stale? %>
           <p class="check">Worth a check.</p>
-        <% end %>
-        <% if reorderable %>
-          <div class="place-order">
-            <button type="button" class="btn order-handle" aria-label="Drag <%= place.name %> to a new spot">Move</button>
-            <% moved_here = flash[:moved_place_id].to_i == place.id %>
-            <%= button_to "Up", move_map_point_path(place, direction: "up"), method: :post, class: "btn", disabled: index.zero?, autofocus: moved_here && index.positive?, aria: { label: "Move #{place.name} up" } %>
-            <%= button_to "Down", move_map_point_path(place, direction: "down"), method: :post, class: "btn", disabled: index == @places.size - 1, autofocus: moved_here && index.zero?, aria: { label: "Move #{place.name} down" } %>
-          </div>
         <% end %>
         <div class="place-actions">
           <%= button_to "Still there", confirm_map_point_path(place), method: :post, class: "btn #{place.stale? ? "ruby" : ""}" %>
