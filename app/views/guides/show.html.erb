@@ -1,0 +1,63 @@
+<% content_for :title, "#{@guide.name} · #{@user.handle}" %>
+<% content_for :robots, "noindex, nofollow" %>
+
+<p class="kicker"><%= @guide.city %> · <%= @guide.country_label %></p>
+<h1><%= @guide.name %></h1>
+<p class="lead"><%= link_to @user.handle, book_path(@user.handle), class: "text-link" %></p>
+<% if @guide.welcome_note.present? %>
+  <p class="lead"><%= @guide.welcome_note %></p>
+<% end %>
+<% if @owner %>
+  <p class="hint visits"><%= pluralize(@guide.visit_count, "guest visit") %></p>
+<% end %>
+
+<div class="stack two">
+  <% if @owner %>
+    <%= link_to "Add a place", new_map_point_path(map_point: { guide_id: @guide.id, country: @guide.country, city: @guide.city, kind: "eat" }), class: "btn ruby" %>
+  <% end %>
+  <button type="button" class="btn <%= "ruby" unless @owner %>" data-controller="copy" data-action="copy#copy">Copy link</button>
+</div>
+
+<% if @owner %>
+  <p class="guide-tools">
+    <%= link_to "Edit this guide", edit_guide_path(@guide), class: "text-link" %>
+    ·
+    <%= link_to "Print QR", lodging_print_path(@guide), class: "text-link" %>
+  </p>
+<% else %>
+  <p class="guide-tools">
+    <%= link_to "Print QR", lodging_print_path(@guide), class: "text-link" %>
+  </p>
+<% end %>
+
+<% if @guide.practical_info? || @owner %>
+  <section class="facts">
+    <p class="kicker">At the lodging</p>
+    <% if @owner && !@guide.practical_info? %>
+      <p class="hint">Arrival, wifi, parking, and house rules stay hidden until you add them. Anyone with the link can see what you write.</p>
+    <% elsif @guide.practical_info? %>
+      <div class="fact-sheet">
+        <% Guide::PRACTICAL_FIELDS.each do |field| %>
+          <% value = @guide.public_send(field) %>
+          <% next if value.blank? %>
+          <div class="fact-row">
+            <p class="fact-label"><%= field == :house_rules ? "House rules" : field.to_s.capitalize %></p>
+            <div class="fact-text"><%= simple_format(value) %></div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+<% end %>
+
+<% if @map_points.any? %>
+  <%= tag.div class: "city-map", data: { controller: "map", map_points_value: @map_points } %>
+<% elsif @places.any? %>
+  <p class="lead">The map appears once a place is found.</p>
+<% end %>
+
+<% if @places.any? %>
+  <%= render "places/list", places: @places, owner: @owner, lodging: true, order_url: lodging_order_path(@guide) %>
+<% elsif @owner %>
+  <p class="lead">Add the places you would send a guest.</p>
+<% end %>

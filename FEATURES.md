@@ -2,16 +2,21 @@
 
 The journal starts with the city book. Older travel-log screens are not reconstructed here.
 
-## Ready for review
+## Lodging guest guide
+
+- **Date:** 2026-12-29
+- **Change:** a host can keep a guest guide for one lodging. The public link looks like `/@hugo/stay/lake-house/` plus an unguessable token. Those pages stay out of search engines. The page shows the lodging name, a short welcome, and any practical info the host filled in: arrival, wifi, parking, house rules, in one compact section. Empty fields stay hidden. The host is told that anyone with the link can see what they write. Places use Eat, Groceries, Transport, Sights, and Emergencies. For a guest, Maps is the main action on each place and Save stays discreet. The host can print a QR code for the guide. Guest visits are counted for the owner only. The owner's own visits are not counted, and the app does not store IP addresses. Town pages and their links, such as `/@hugo/morges`, stay as they were. Existing places keep Eat / Sleep / See.
+- **Limits:** words stay English. Mail still waits. A saved copy of a lodging place goes into the visitor's town book.
+
+## Shipped
 
 ### Reorder a town
 
 - **Date:** 2026-12-29
-- **Status:** ready for review
-- **Change:** the owner can change the order of places in one of their towns. A small handle beside the title drags a place on a phone or a desktop. Small up and down arrows do the same move, including with a keyboard. The order is stored in `position`. Visitors see that same order and cannot change it. Existing places keep the order they already had: Eat, then Sleep, then See, then the name. A new place, including a place saved from a friend's town, goes to the end.
+- **Status:** shipped
+- **Commit:** `29f9ba4`
+- **Shipped:** the owner can change the order of places in one of their towns. A small handle beside the title drags a place on a phone or a desktop. Small up and down arrows do the same move, including with a keyboard. The order is stored in `position`. Visitors see that same order and cannot change it. Existing places keep the order they already had: Eat, then Sleep, then See, then the name. A new place, including a place saved from a friend's town, goes to the end.
 - **Limits:** words stay English. Mail still waits. The town page is one list, so a move can put a See above an Eat.
-
-## Shipped
 
 ### Save a shared place
 

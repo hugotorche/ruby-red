@@ -1,0 +1,9 @@
+<% content_for :title, "Edit #{@guide.name}" %>
+
+<p class="kicker">Guest guide</p>
+<h1><%= @guide.name %></h1>
+<%= render "form", guide: @guide %>
+<div class="stack">
+  <%= button_to "Remove this lodging", @guide, method: :delete, class: "btn quiet", form: { data: { turbo_confirm: "Remove this lodging and its places?" } } %>
+</div>
+<p><%= link_to "Back to the guide", lodging_guide_path(@guide), class: "text-link" %></p>

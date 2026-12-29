@@ -41,6 +41,23 @@ class MapPointsTest < ApplicationSystemTestCase
     assert_equal [ "Afuri", "Sushi Dai" ], names
   end
 
+  test "a guest opens a lodging guide" do
+    guide = users(:one).guides.create!(name: "Lake House", country: "CH", city: "Morges", welcome_note: "The keys are in the box by the door.")
+    Geocoder::Lookup::Test.add_stub(
+      "Boulangerie Oberson, Morges, Switzerland",
+      [ { "coordinates" => [ 46.51, 6.50 ] } ]
+    )
+    users(:one).map_points.create!(name: "Boulangerie Oberson", country: "CH", city: "Morges", kind: "eat", short_description: "Still warm at eight", guide: guide)
+
+    visit "/@hugo/stay/lake-house/#{guide.share_token}"
+    assert_selector "h1", text: "Lake House"
+    assert_text "The keys are in the box by the door."
+    assert_text "Boulangerie Oberson"
+    assert_link "Maps"
+    assert_button "Save"
+    assert_link "Print QR"
+  end
+
   test "the owner opens the place form" do
     visit new_user_session_path
     fill_in "Email", with: "hugo@example.com"

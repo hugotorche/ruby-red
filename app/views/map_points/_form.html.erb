@@ -14,14 +14,18 @@
   <%= form.text_field :name, class: "field", placeholder: "Sushi Dai", autocomplete: "off", required: true %>
 
   <p class="label">What is it?</p>
-  <div class="choices">
-    <% MapPoint::KINDS.each do |kind| %>
+  <div class="choices <%= "many" if map_point.kind_choices.size > 3 %>">
+    <% map_point.kind_choices.each do |kind| %>
       <label class="choice">
         <%= form.radio_button :kind, kind %>
         <span><%= kind.capitalize %></span>
       </label>
     <% end %>
   </div>
+
+  <% if map_point.guide_id.present? %>
+    <%= form.hidden_field :guide_id %>
+  <% end %>
 
   <% if map_point.country.present? && map_point.city.present? && map_point.errors[:city].blank? && map_point.errors[:country].blank? %>
     <p class="label">Town</p>

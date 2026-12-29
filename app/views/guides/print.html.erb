@@ -1,0 +1,14 @@
+<% content_for :title, "QR · #{@guide.name}" %>
+<% content_for :robots, "noindex, nofollow" %>
+
+<section class="print-guide">
+  <p class="kicker">Guest guide</p>
+  <h1><%= @guide.name %></h1>
+  <p class="lead"><%= @guide.city %></p>
+  <img class="qr" src="<%= @qr_png %>" alt="QR code for <%= @guide.name %>" width="280" height="280">
+  <p class="example"><%= @guide_url %></p>
+  <div class="stack no-print">
+    <button type="button" class="btn ruby" data-controller="print" data-action="print#print">Print</button>
+    <%= link_to "Back to the guide", lodging_guide_path(@guide), class: "btn" %>
+  </div>
+</section>

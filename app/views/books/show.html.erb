@@ -4,14 +4,33 @@
 <h1><%= @user.handle %></h1>
 
 <% if @owner %>
-  <div class="stack">
+  <div class="stack two">
     <%= link_to "Add a place", new_map_point_path, class: "btn ruby" %>
+    <%= link_to "Add a lodging", new_guide_path, class: "btn" %>
   </div>
 <% end %>
 
-<% if @groups.empty? && !@owner %>
+<% if @groups.empty? && @guides.empty? && !@owner %>
   <p class="lead">No places yet.</p>
-<% elsif @groups.any? %>
+<% end %>
+
+<% if @guides.any? %>
+  <p class="kicker">Lodgings</p>
+  <div class="tiles">
+    <% @guides.each do |guide| %>
+      <%= link_to lodging_guide_path(guide), class: "tile" do %>
+        <span class="tile-city"><%= guide.name %></span>
+        <span class="tile-meta"><%= guide.city %></span>
+        <span class="tile-count"><%= pluralize(guide.map_points.size, "place") %></span>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @groups.any? %>
+  <% if @guides.any? %>
+    <p class="kicker tiles-kicker">Towns</p>
+  <% end %>
   <div class="tiles">
     <% @groups.each do |slug, places| %>
       <% place = places.first %>

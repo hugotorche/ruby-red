@@ -10,7 +10,27 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_29_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_29_210000) do
+  create_table "guides", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.string "welcome_note"
+    t.string "country", null: false
+    t.string "city", null: false
+    t.text "arrival"
+    t.text "wifi"
+    t.text "parking"
+    t.text "house_rules"
+    t.integer "visit_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "share_token", null: false
+    t.index ["share_token"], name: "index_guides_on_share_token", unique: true
+    t.index ["user_id", "slug"], name: "index_guides_on_user_id_and_slug", unique: true
+    t.index ["user_id"], name: "index_guides_on_user_id"
+  end
+
   create_table "map_points", force: :cascade do |t|
     t.string "country"
     t.string "city"
@@ -29,6 +49,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_120000) do
     t.integer "source_user_id"
     t.integer "source_place_id"
     t.integer "position", null: false
+    t.integer "guide_id"
+    t.index ["guide_id"], name: "index_map_points_on_guide_id"
     t.index ["source_place_id"], name: "index_map_points_on_source_place_id"
     t.index ["source_user_id"], name: "index_map_points_on_source_user_id"
     t.index ["user_id", "city", "position"], name: "index_map_points_on_user_city_position"
@@ -50,5 +72,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_120000) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "guides", "users"
+  add_foreign_key "map_points", "guides", on_delete: :cascade
   add_foreign_key "map_points", "users", column: "source_user_id", on_delete: :nullify
 end

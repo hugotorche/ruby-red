@@ -1,8 +1,11 @@
 class MapPoint < ApplicationRecord
-  KINDS = %w[eat sleep see].freeze
+  TOWN_KINDS = %w[eat sleep see].freeze
+  GUIDE_KINDS = %w[eat groceries transport sights emergencies].freeze
+  KINDS = (TOWN_KINDS + GUIDE_KINDS).uniq.freeze
   STALE_AFTER = 90.days
 
   belongs_to :user
+  belongs_to :guide, optional: true
   belongs_to :source_user, class_name: "User", optional: true
 
   validates :name, presence: true, length: { maximum: 60 }
@@ -12,21 +15,27 @@ class MapPoint < ApplicationRecord
   validates :kind, inclusion: { in: KINDS }
   validates :short_description, length: { maximum: 80 }, if: :short_description_changed?
   validate :pin_was_found
+  validate :kind_fits_the_list
+  validate :guide_belongs_to_owner
 
   before_validation :normalize_country
+  before_validation :copy_guide_town
   before_validation :assign_coordinates, if: :should_geocode?
   before_validation :stamp_confirmation, on: :create
   before_validation :assign_position, on: :create
   before_validation :reposition_if_town_changed, on: :update
 
   def self.for_town(user, city_slug)
-    user.map_points.includes(:source_user).where.not(city: nil)
+    user.map_points.includes(:source_user).where(guide_id: nil).where.not(city: nil)
         .select { |point| point.city_slug == city_slug }
         .sort_by { |point| [ point.position.to_i, point.id ] }
   end
 
-  def self.rewrite_town_order(user, city_slug, place_ids)
-    places = for_town(user, city_slug)
+  def self.for_guide(guide)
+    guide.map_points.includes(:source_user).sort_by { |point| [ point.position.to_i, point.id ] }
+  end
+
+  def self.rewrite_order(places, place_ids, user)
     ids = Array(place_ids).map(&:to_i)
     expected = places.map(&:id)
     return false if ids.empty? || ids.uniq.size != ids.size || ids.sort != expected.sort
@@ -39,8 +48,16 @@ class MapPoint < ApplicationRecord
     true
   end
 
-  def move_in_town(direction)
-    siblings = self.class.for_town(user, city_slug)
+  def self.rewrite_town_order(user, city_slug, place_ids)
+    rewrite_order(for_town(user, city_slug), place_ids, user)
+  end
+
+  def self.rewrite_guide_order(guide, place_ids)
+    rewrite_order(for_guide(guide), place_ids, guide.user)
+  end
+
+  def move_in_list(direction)
+    siblings = guide_id.present? ? self.class.for_guide(guide) : self.class.for_town(user, city_slug)
     index = siblings.index { |point| point.id == id }
     return false if index.nil?
 
@@ -54,6 +71,10 @@ class MapPoint < ApplicationRecord
       other.update_columns(position: current_position, updated_at: Time.current)
     end
     true
+  end
+
+  def move_in_town(direction)
+    move_in_list(direction)
   end
 
   def normalize_country
@@ -89,6 +110,20 @@ class MapPoint < ApplicationRecord
     kind.to_s.capitalize
   end
 
+  def kind_choices
+    if guide_id.present?
+      GUIDE_KINDS
+    else
+      (TOWN_KINDS + [ kind ]).compact.uniq
+    end
+  end
+
+  def maps_url
+    return if latitude.blank? || longitude.blank?
+
+    "https://www.google.com/maps/search/?api=1&query=#{latitude},#{longitude}"
+  end
+
   def stale?
     confirmed_at.blank? || confirmed_at < STALE_AFTER.ago
   end
@@ -105,8 +140,8 @@ class MapPoint < ApplicationRecord
     return if other_user.blank?
     return self if user_id == other_user.id
 
-    other_user.map_points.find_by(source_place_id: origin_place_id) ||
-      other_user.map_points.where(country: country, city: city).detect { |point| point.name.to_s.casecmp?(name.to_s) }
+    other_user.map_points.where(guide_id: nil).find_by(source_place_id: origin_place_id) ||
+      other_user.map_points.where(guide_id: nil, country: country, city: city).detect { |point| point.name.to_s.casecmp?(name.to_s) }
   end
 
   def saved_by?(other_user)
@@ -136,10 +171,28 @@ class MapPoint < ApplicationRecord
     saved_copy_for(other_user)
   end
 
+  def source_place
+    return if source_place_id.blank?
+
+    MapPoint.find_by(id: source_place_id)
+  end
+
+  def source_guide
+    source_place&.guide
+  end
+
   def source_town_alive?
     return false if source_user.blank?
 
-    source_user.map_points.any? { |point| point.city_slug == city_slug }
+    if source_guide
+      true
+    else
+      source_user.map_points.where(guide_id: nil).any? { |point| point.city_slug == city_slug }
+    end
+  end
+
+  def source_path_alive?
+    source_town_alive?
   end
 
   private
@@ -148,21 +201,34 @@ class MapPoint < ApplicationRecord
     self.confirmed_at ||= Time.current
   end
 
+  def copy_guide_town
+    return if guide.blank?
+
+    self.country = guide.country
+    self.city = guide.city
+    self.user_id ||= guide.user_id
+  end
+
   def assign_position
     return if user.blank? || city.blank?
     return if position.present? && position.positive?
 
-    self.position = next_town_position
+    self.position = next_list_position
   end
 
   def reposition_if_town_changed
+    return if guide_id.present?
     return unless city_changed? || country_changed?
 
-    self.position = next_town_position
+    self.position = next_list_position
   end
 
-  def next_town_position
-    siblings = user.map_points.where.not(id: id).select { |point| point.city_slug == city_slug }
+  def next_list_position
+    siblings = if guide_id.present?
+      user.map_points.where(guide_id: guide_id).where.not(id: id)
+    else
+      user.map_points.where(guide_id: nil).where.not(id: id).select { |point| point.city_slug == city_slug }
+    end
     (siblings.map { |point| point.position.to_i }.max || 0) + 1
   end
 
@@ -191,5 +257,19 @@ class MapPoint < ApplicationRecord
     return if latitude.present? && longitude.present?
 
     errors.add(:name, "could not be found in that city. Try a clearer name.")
+  end
+
+  def kind_fits_the_list
+    allowed = guide_id.present? ? GUIDE_KINDS : KINDS
+    return if allowed.include?(kind)
+
+    errors.add(:kind, "is not on this list")
+  end
+
+  def guide_belongs_to_owner
+    return if guide.blank?
+    return if user_id.blank? || guide.user_id == user_id
+
+    errors.add(:guide, "is not yours")
   end
 end
