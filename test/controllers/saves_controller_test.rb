@@ -34,6 +34,7 @@ class SavesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Worth the queue", copy.short_description
     assert_equal @place.id, copy.source_place_id
     assert_equal users(:one).id, copy.source_user_id
+    assert_equal 1, copy.position
     assert_redirected_to city_book_path("lisa", "tokyo")
     follow_redirect!
     assert_select "h2", "Sushi Dai"

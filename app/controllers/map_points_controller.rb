@@ -1,7 +1,7 @@
 class MapPointsController < ApplicationController
-  before_action :set_map_point, only: %i[ show edit update destroy confirm save ]
+  before_action :set_map_point, only: %i[ show edit update destroy confirm save move ]
   before_action :authenticate_user!, except: %i[ index show save ]
-  before_action :correct_user, only: %i[ edit update destroy confirm ]
+  before_action :correct_user, only: %i[ edit update destroy confirm move ]
 
   def index
     if user_signed_in?
@@ -47,6 +47,16 @@ class MapPointsController < ApplicationController
   def confirm
     @map_point.update_columns(confirmed_at: Time.current, updated_at: Time.current)
     redirect_to city_book_path(current_user.handle, @map_point.city_slug), notice: "Still there."
+  end
+
+  def move
+    direction = params[:direction].to_s
+    if %w[up down].include?(direction) && @map_point.move_in_town(direction)
+      flash[:moved_place_id] = @map_point.id
+      redirect_to city_book_path(current_user.handle, @map_point.city_slug, anchor: "place-#{@map_point.id}"), notice: "Moved.", status: :see_other
+    else
+      redirect_to city_book_path(current_user.handle, @map_point.city_slug), status: :see_other
+    end
   end
 
   def save

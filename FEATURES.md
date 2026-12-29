@@ -4,14 +4,22 @@ The journal starts with the city book. Older travel-log screens are not reconstr
 
 ## Ready for review
 
+### Reorder a town
+
+- **Date:** 2026-12-29
+- **Status:** ready for review
+- **Change:** the owner can change the order of places in one of their towns. Move drags a place on a phone or a desktop. Up and Down work with a keyboard. The order is stored in `position`. Visitors see that same order and cannot change it. Existing places keep the order they already had: Eat, then Sleep, then See, then the name. A new place, including a place saved from a friend's town, goes to the end.
+- **Limits:** words stay English. Mail still waits. The town page is one list, so a move can put a See above an Eat.
+
+## Shipped
+
 ### Save a shared place
 
 - **Date:** 2026-12-27
-- **Status:** ready for review
-- **Change:** a visitor on a shared town page can Save a place into their own book for the same town. The copy keeps the name, Eat / Sleep / See, the note, and the pin. It credits the original author with a link back to that town page. A signed-out visitor signs in or creates an account, then the save finishes. A second Save does not add another copy. Only the owner can edit or remove their places.
+- **Status:** shipped
+- **Commit:** `35efb64`
+- **Shipped:** a visitor on a shared town page can Save a place into their own book for the same town. The copy keeps the name, Eat / Sleep / See, the note, and the pin. It credits the original author with a link back to that town page. A signed-out visitor signs in or creates an account, then the save finishes. A second Save does not add another copy. Only the owner can edit or remove their places.
 - **Limits:** words stay English. Mail still waits. The original place can later be marked Gone; the saved copy stays.
-
-## Shipped
 
 ### City book
 

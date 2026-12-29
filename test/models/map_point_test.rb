@@ -23,6 +23,29 @@ class MapPointTest < ActiveSupport::TestCase
     assert_equal copy, map_points(:one).save_copy_for(users(:two))
   end
 
+  test "a new place goes to the end of its town" do
+    Geocoder::Lookup::Test.add_stub(
+      "Afuri, Tokyo, Japan",
+      [ { "coordinates" => [ 35.66, 139.77 ] } ]
+    )
+
+    point = MapPoint.create!(user: users(:one), name: "Afuri", country: "JP", city: "Tokyo", kind: "eat")
+    assert_equal 2, point.position
+    assert_equal 1, map_points(:one).reload.position
+  end
+
+  test "a saved copy goes to the end of the visitor town" do
+    Geocoder::Lookup::Test.add_stub(
+      "Cafe, Tokyo, Japan",
+      [ { "coordinates" => [ 35.66, 139.77 ] } ]
+    )
+    users(:two).map_points.create!(name: "Cafe", country: "JP", city: "Tokyo", kind: "eat", latitude: 35.66, longitude: 139.77)
+
+    copy = map_points(:one).save_copy_for(users(:two))
+    assert copy.persisted?, copy.errors.full_messages.to_sentence
+    assert_equal 2, copy.position
+  end
+
   test "an unknown city is rejected" do
     Geocoder::Lookup::Test.add_stub(
       "Somewhere, Not A Real City, Japan",

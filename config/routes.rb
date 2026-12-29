@@ -4,11 +4,13 @@ Rails.application.routes.draw do
     member do
       post :confirm
       post :save
+      post :move
     end
   end
 
   # A person's book of towns, then one town. Example: /@hugo/morges
   get "/@:handle", to: "books#show", as: :book, constraints: { handle: /[A-Za-z0-9]{2,20}/ }
+  patch "/@:handle/:city/order", to: "cities#reorder", as: :city_order, constraints: { handle: /[A-Za-z0-9]{2,20}/, city: /[a-z0-9\-]+/ }
   get "/@:handle/:city", to: "cities#show", as: :city_book, constraints: { handle: /[A-Za-z0-9]{2,20}/, city: /[a-z0-9\-]+/ }
 
   get "/map", to: "map#index"

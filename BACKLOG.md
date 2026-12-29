@@ -1,6 +1,6 @@
 # ruby-red — backlog
 
-Dated 2026-12-27. The app is a city book: `/@handle` and `/@handle/city`.
+Dated 2026-12-29. The app is a city book: `/@handle` and `/@handle/city`.
 
 Each item still needs Hugo’s go-ahead before any build.
 
@@ -8,7 +8,7 @@ Each item still needs Hugo’s go-ahead before any build.
 
 1. **Words.** The screens are simple English. Switch them if Hugo wants French.
 2. **Mail.** Password reset stays on the form until Hugo provides an SMTP server. Then set the Fly secret `SMTP_ADDRESS` and send the reset email. Do not invent a provider.
-3. **Save from a shared town.** A visitor can save a recommended place into their own book for the same town. Ready for Hugo to review. Do not merge until he agrees.
+3. **Reorder a town.** The owner can change the order of places in a town. Ready for Hugo to review. Do not merge until he agrees.
 
 ## Not now
 
@@ -26,3 +26,4 @@ Each item still needs Hugo’s go-ahead before any build.
 - 2026-12-20: Hugo set the intention. Small towns first. The town page replaces a Google Maps list. Money waits until the page is worth sending.
 - 2026-12-20: adding a place from a town no longer lists every city in the country. From the book, the town is one text field.
 - 2026-12-21: a town page leads with the town. Still there and Gone keep a town current. An empty book is one Add a place button.
+- 2026-12-28: a visitor can save a place from a shared town into their own book. See PR #21.
