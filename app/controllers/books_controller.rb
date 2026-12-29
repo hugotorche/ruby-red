@@ -4,6 +4,6 @@ class BooksController < ApplicationController
     @owner = user_signed_in? && current_user.id == @user.id
     town_places = @user.map_points.where(guide_id: nil)
     @groups = town_places.order(:city, :name).group_by(&:city_slug)
-    @guides = @user.guides.order(:name)
+    @guides = @owner ? @user.guides.order(:name) : Guide.none
   end
 end

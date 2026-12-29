@@ -1,4 +1,5 @@
 <% content_for :title, "#{@guide.name} · #{@user.handle}" %>
+<% content_for :robots, "noindex, nofollow" %>
 
 <p class="kicker"><%= @guide.city %> · <%= @guide.country_label %></p>
 <h1><%= @guide.name %></h1>
@@ -21,11 +22,11 @@
   <p class="guide-tools">
     <%= link_to "Edit this guide", edit_guide_path(@guide), class: "text-link" %>
     ·
-    <%= link_to "Print QR", guide_print_path(@user.handle, @guide.slug), class: "text-link" %>
+    <%= link_to "Print QR", lodging_print_path(@guide), class: "text-link" %>
   </p>
 <% else %>
   <p class="guide-tools">
-    <%= link_to "Print QR", guide_print_path(@user.handle, @guide.slug), class: "text-link" %>
+    <%= link_to "Print QR", lodging_print_path(@guide), class: "text-link" %>
   </p>
 <% end %>
 
@@ -34,13 +35,16 @@
     <p class="kicker">At the lodging</p>
     <% if @owner && !@guide.practical_info? %>
       <p class="hint">Arrival, wifi, parking, and house rules stay hidden until you add them. Anyone with the link can see what you write.</p>
-    <% end %>
-    <% Guide::PRACTICAL_FIELDS.each do |field| %>
-      <% value = @guide.public_send(field) %>
-      <% next if value.blank? %>
-      <div class="fact">
-        <p class="kind"><%= field == :house_rules ? "House rules" : field.to_s.capitalize %></p>
-        <p class="fact-text"><%= simple_format(value) %></p>
+    <% elsif @guide.practical_info? %>
+      <div class="fact-sheet">
+        <% Guide::PRACTICAL_FIELDS.each do |field| %>
+          <% value = @guide.public_send(field) %>
+          <% next if value.blank? %>
+          <div class="fact-row">
+            <p class="fact-label"><%= field == :house_rules ? "House rules" : field.to_s.capitalize %></p>
+            <div class="fact-text"><%= simple_format(value) %></div>
+          </div>
+        <% end %>
       </div>
     <% end %>
   </section>
@@ -53,7 +57,7 @@
 <% end %>
 
 <% if @places.any? %>
-  <%= render "places/list", places: @places, owner: @owner, order_url: guide_order_path(@user.handle, @guide.slug) %>
+  <%= render "places/list", places: @places, owner: @owner, lodging: true, order_url: lodging_order_path(@guide) %>
 <% elsif @owner %>
   <p class="lead">Add the places you would send a guest.</p>
 <% end %>

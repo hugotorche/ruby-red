@@ -18,7 +18,7 @@
   <p class="kicker">Lodgings</p>
   <div class="tiles">
     <% @guides.each do |guide| %>
-      <%= link_to guide_book_path(@user.handle, guide.slug), class: "tile" do %>
+      <%= link_to lodging_guide_path(guide), class: "tile" do %>
         <span class="tile-city"><%= guide.name %></span>
         <span class="tile-meta"><%= guide.city %></span>
         <span class="tile-count"><%= pluralize(guide.map_points.size, "place") %></span>

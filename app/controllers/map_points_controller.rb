@@ -95,7 +95,7 @@ class MapPointsController < ApplicationController
     city_name = @map_point.city
     @map_point.destroy!
     if guide
-      redirect_to guide_book_path(current_user.handle, guide.slug), status: :see_other, notice: "Gone."
+      redirect_to guide_book_path(current_user.handle, guide.slug, guide.share_token), status: :see_other, notice: "Gone."
     elsif current_user.map_points.where(guide_id: nil).exists?(city: city_name)
       redirect_to city_book_path(current_user.handle, city_slug), status: :see_other, notice: "Gone."
     else
@@ -135,7 +135,7 @@ class MapPointsController < ApplicationController
     options = {}
     options[:anchor] = anchor if anchor.present?
     if point.guide
-      guide_book_path(point.user.handle, point.guide.slug, options)
+      guide_book_path(point.user.handle, point.guide.slug, point.guide.share_token, options)
     else
       city_book_path(point.user.handle, point.city_slug, options)
     end

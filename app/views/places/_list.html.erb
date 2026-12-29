@@ -1,4 +1,5 @@
 <% reorderable = owner && places.size > 1 %>
+<% lodging = local_assigns.fetch(:lodging, false) %>
 
 <ul class="places"<% if reorderable %> data-controller="reorder" data-reorder-url-value="<%= order_url %>"<% end %>>
   <% places.each_with_index do |place, index| %>
@@ -29,13 +30,25 @@
         <% if place.stale? %>
           <p class="check">Worth a check.</p>
         <% end %>
+        <% if place.maps_url %>
+          <p class="maps-quiet"><%= link_to "Maps", place.maps_url, class: "text-link", target: "_blank", rel: "noopener noreferrer" %></p>
+        <% end %>
         <div class="place-actions owner">
-          <% if place.maps_url %>
-            <%= link_to "Maps", place.maps_url, class: "btn", target: "_blank", rel: "noopener noreferrer" %>
-          <% end %>
           <%= button_to "Still there", confirm_map_point_path(place), method: :post, class: "btn #{place.stale? ? "ruby" : ""}" %>
           <%= link_to "Edit", edit_map_point_path(place), class: "btn" %>
           <%= button_to "Gone", place, method: :delete, class: "btn quiet", form: { data: { turbo_confirm: "This place is gone?" } } %>
+        </div>
+      <% elsif lodging %>
+        <div class="place-actions guest-guide">
+          <% if place.maps_url %>
+            <%= link_to "Maps", place.maps_url, class: "btn ruby", target: "_blank", rel: "noopener noreferrer" %>
+          <% end %>
+          <% saved = user_signed_in? ? place.saved_copy_for(current_user) : nil %>
+          <% if saved %>
+            <div class="save-quiet"><%= link_to "Saved", city_book_path(current_user.handle, saved.city_slug), class: "text-link" %></div>
+          <% else %>
+            <div class="save-quiet"><%= button_to "Save", save_map_point_path(place), method: :post, class: "text-link quiet-save" %></div>
+          <% end %>
         </div>
       <% else %>
         <div class="place-actions guest">

@@ -49,7 +49,7 @@ class MapPointsTest < ApplicationSystemTestCase
     )
     users(:one).map_points.create!(name: "Boulangerie Oberson", country: "CH", city: "Morges", kind: "eat", short_description: "Still warm at eight", guide: guide)
 
-    visit "/@hugo/stay/lake-house"
+    visit "/@hugo/stay/lake-house/#{guide.share_token}"
     assert_selector "h1", text: "Lake House"
     assert_text "The keys are in the box by the door."
     assert_text "Boulangerie Oberson"

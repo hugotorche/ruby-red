@@ -17,4 +17,4 @@
   <p class="lead">The map appears once a place is found.</p>
 <% end %>
 
-<%= render "places/list", places: @places, owner: @owner, order_url: city_order_path(@user.handle, params[:city]) %>
+<%= render "places/list", places: @places, owner: @owner, lodging: false, order_url: city_order_path(@user.handle, params[:city]) %>

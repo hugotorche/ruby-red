@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_29_200000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_29_210000) do
   create_table "guides", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -25,6 +25,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_200000) do
     t.integer "visit_count", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "share_token", null: false
+    t.index ["share_token"], name: "index_guides_on_share_token", unique: true
     t.index ["user_id", "slug"], name: "index_guides_on_user_id_and_slug", unique: true
     t.index ["user_id"], name: "index_guides_on_user_id"
   end

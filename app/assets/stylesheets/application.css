@@ -278,14 +278,30 @@ h2 { margin: 0; font-size: 28px; line-height: 1.15; }
 
 .place-actions .btn, .place-actions button { width: 100%; }
 
-.facts { display: grid; gap: 14px; margin: 0 0 22px; }
+.facts { margin: 0 0 22px; }
 
-.fact {
-  padding: 16px;
+.fact-sheet {
+  padding: 4px 16px;
   border: 3px solid var(--ink);
   border-radius: 22px;
   background: var(--card);
   box-shadow: 4px 4px 0 var(--ink);
+}
+
+.fact-row {
+  padding: 12px 0;
+  border-top: 3px solid var(--ink);
+}
+
+.fact-row:first-child { border-top: 0; }
+
+.fact-label {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .fact-text { margin: 0; font-size: 18px; }
@@ -293,6 +309,28 @@ h2 { margin: 0; font-size: 28px; line-height: 1.15; }
 .fact-text p { margin: 0 0 8px; }
 
 .fact-text p:last-child { margin: 0; }
+
+.maps-quiet, .save-quiet { margin: 10px 0 0; }
+
+.save-quiet { text-align: center; }
+
+.place-actions.guest-guide { grid-template-columns: 1fr; }
+
+.save-quiet form { display: inline; margin: 0; }
+
+.quiet-save, button.quiet-save {
+  display: inline;
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
 
 .print-guide { text-align: center; }
 
@@ -361,9 +399,10 @@ h2 { margin: 0; font-size: 28px; line-height: 1.15; }
 .place-drag { box-shadow: 4px 4px 0 var(--ink); }
 
 @media (min-width: 640px) {
-  .place-actions { grid-template-columns: 1fr 1fr; }
+  .place-actions { grid-template-columns: 1fr 1fr 1fr; }
   .place-actions.one { grid-template-columns: 1fr; }
   .place-actions.guest { grid-template-columns: 1fr 1fr; }
+  .place-actions.guest-guide { grid-template-columns: 1fr; }
 }
 
 .label {
@@ -449,8 +488,8 @@ h2 { margin: 0; font-size: 28px; line-height: 1.15; }
 .errors ul, #error_explanation ul { margin: 8px 0 0; padding-left: 18px; }
 
 @media print {
-  .top, .no-print, .flash { display: none !important; }
+  header.top, .top, .no-print, .flash { display: none !important; }
   body { background: white; }
   .screen { width: auto; padding: 0; }
-  .print-guide .qr { box-shadow: none; }
+  .print-guide .qr { box-shadow: none; border-color: #1c2430; }
 }

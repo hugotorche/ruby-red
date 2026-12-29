@@ -5,6 +5,7 @@ class GuideTest < ActiveSupport::TestCase
     guide = users(:one).guides.create!(name: "Lake House", country: "CH", city: "Morges", welcome_note: "Welcome in")
     assert_equal "lake-house", guide.slug
     assert_equal "CH", guide.country
+    assert_operator guide.share_token.length, :>=, 20
   end
 
   test "two lodgings with the same name get different slugs" do

@@ -2,7 +2,7 @@
 
 A shareable city book. A few places in one small town, the page you send instead of a long list.
 
-A host can also keep a guest guide for one lodging: `/@handle/stay/lodging`.
+A host can also keep a guest guide for one lodging. The link includes an unguessable token.
 
 https://ruby-red.fly.dev
 

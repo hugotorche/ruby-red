@@ -1,6 +1,6 @@
 # ruby-red — backlog
 
-Dated 2026-12-29. The app is a city book: `/@handle` and `/@handle/city`. A host can also keep a lodging guest guide at `/@handle/stay/lodging`.
+Dated 2026-12-29. The app is a city book: `/@handle` and `/@handle/city`. A host can also keep a lodging guest guide. The link includes an unguessable token.
 
 Each item still needs Hugo’s go-ahead before any build.
 

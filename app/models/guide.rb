@@ -10,10 +10,12 @@ class Guide < ApplicationRecord
   validates :city, inclusion: { in: ->(record) { record.cities }, message: "is not a town we know. Check the spelling." }
   validates :city, presence: { if: ->(record) { record.cities.present? } }
   validates :slug, presence: true, uniqueness: { scope: :user_id }
+  validates :share_token, presence: true, uniqueness: true
   validates :arrival, :wifi, :parking, :house_rules, length: { maximum: 400 }
 
   before_validation :normalize_country
   before_validation :assign_slug, on: :create
+  before_validation :assign_share_token, on: :create
   before_validation :blank_practical_fields
 
   def countries
@@ -52,11 +54,21 @@ class Guide < ApplicationRecord
     MapPoint.for_guide(self)
   end
 
+  def share_token_matches?(token)
+    given = token.to_s
+    expected = share_token.to_s
+    given.bytesize == expected.bytesize && ActiveSupport::SecurityUtils.secure_compare(given, expected)
+  end
+
   private
 
   def normalize_country
     code = resolved_country_code
     self.country = code if code.present?
+  end
+
+  def assign_share_token
+    self.share_token = SecureRandom.urlsafe_base64(18) if share_token.blank?
   end
 
   def assign_slug

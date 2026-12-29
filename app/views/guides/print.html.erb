@@ -1,4 +1,5 @@
 <% content_for :title, "QR · #{@guide.name}" %>
+<% content_for :robots, "noindex, nofollow" %>
 
 <section class="print-guide">
   <p class="kicker">Guest guide</p>
@@ -8,6 +9,6 @@
   <p class="example"><%= @guide_url %></p>
   <div class="stack no-print">
     <button type="button" class="btn ruby" data-controller="print" data-action="print#print">Print</button>
-    <%= link_to "Back to the guide", guide_book_path(@user.handle, @guide.slug), class: "btn" %>
+    <%= link_to "Back to the guide", lodging_guide_path(@guide), class: "btn" %>
   </div>
 </section>

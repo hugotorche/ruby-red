@@ -9,7 +9,7 @@ class GuidesController < ApplicationController
   end
 
   def print
-    @guide_url = "#{request.base_url}#{guide_book_path(@user.handle, @guide.slug)}"
+    @guide_url = "#{request.base_url}#{guide_book_path(@user.handle, @guide.slug, @guide.share_token)}"
     @qr_png = QrCode.png_data_uri(@guide_url)
   end
 
@@ -20,7 +20,7 @@ class GuidesController < ApplicationController
   def create
     @guide = current_user.guides.build(guide_params)
     if @guide.save
-      redirect_to guide_book_path(current_user.handle, @guide.slug), notice: "Saved."
+      redirect_to guide_book_path(current_user.handle, @guide.slug, @guide.share_token), notice: "Saved."
     else
       render :new, status: :unprocessable_entity
     end
@@ -31,7 +31,7 @@ class GuidesController < ApplicationController
 
   def update
     if @guide.update(guide_params)
-      redirect_to guide_book_path(current_user.handle, @guide.slug), notice: "Saved."
+      redirect_to guide_book_path(current_user.handle, @guide.slug, @guide.share_token), notice: "Saved."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -44,9 +44,9 @@ class GuidesController < ApplicationController
 
   def reorder
     if MapPoint.rewrite_guide_order(@guide, params[:place_ids])
-      redirect_to guide_book_path(@user.handle, @guide.slug), notice: "Moved.", status: :see_other
+      redirect_to guide_book_path(@user.handle, @guide.slug, @guide.share_token), notice: "Moved.", status: :see_other
     else
-      redirect_to guide_book_path(@user.handle, @guide.slug), alert: "That order could not be saved.", status: :see_other
+      redirect_to guide_book_path(@user.handle, @guide.slug, @guide.share_token), alert: "That order could not be saved.", status: :see_other
     end
   end
 
@@ -60,6 +60,9 @@ class GuidesController < ApplicationController
   def load_public_guide
     @user = User.find_by!(handle: params[:handle].to_s.downcase)
     @guide = @user.guides.find_by!(slug: params[:slug].to_s.downcase)
+    raise ActiveRecord::RecordNotFound unless @guide.share_token_matches?(params[:token])
+
+    hide_from_search
     @owner = user_signed_in? && current_user.id == @user.id
     @places = @guide.places_in_order
     @map_points = @places.filter_map do |point|
@@ -92,6 +95,10 @@ class GuidesController < ApplicationController
 
   def counted_guide_ids
     Array(session[:counted_guide_ids]).map(&:to_i)
+  end
+
+  def hide_from_search
+    response.set_header("X-Robots-Tag", "noindex, nofollow")
   end
 
   def guide_params
