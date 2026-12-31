@@ -4,6 +4,8 @@ A shareable city book. A few places in one small town, the page you send instead
 
 A host can also keep a guest guide for one lodging. The link includes an unguessable token.
 
+The owner can add one photo to a place.
+
 https://ruby-red.fly.dev
 
 Ruby 3.2.2. Rails 8. SQLite in development, Postgres in production.

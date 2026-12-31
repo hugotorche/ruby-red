@@ -115,7 +115,7 @@ class MapPointsController < ApplicationController
   end
 
   def map_point_params
-    params.fetch(:map_point, {}).permit(:name, :country, :city, :kind, :short_description, :guide_id)
+    params.fetch(:map_point, {}).permit(:name, :country, :city, :kind, :short_description, :guide_id, :photo, :remove_photo)
   end
 
   def assign_guide_from_params

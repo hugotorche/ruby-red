@@ -2,6 +2,12 @@
 
 The journal starts with the city book. Older travel-log screens are not reconstructed here.
 
+## Place photos
+
+- **Date:** 2026-12-31
+- **Change:** the owner can add one optional photo to a place, change it, or remove it. Guests and visitors see a compact photo on the place card, on town pages and lodging guides. The photo is resized, compressed, and stored as JPEG. Location data is removed. Only the owner can add or remove a photo. A lodging photo is shown only with the guide link. Saving a place copies the photo into the visitor's book, so the saved card stays the one they saw. If the original photo later changes or goes, the copy keeps what was saved. Photos live in the same Neon database as the rest of the book, so they survive a Fly deploy and a restart. The machine disk is not used.
+- **Limits:** one photo per place. Words stay English. Mail still waits. No new storage account is required.
+
 ## Lodging guest guide
 
 - **Date:** 2026-12-29
