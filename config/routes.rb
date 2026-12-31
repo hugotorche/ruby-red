@@ -26,4 +26,5 @@ Rails.application.routes.draw do
   root "home#index"
 
   get "up" => "rails/health#show", as: :rails_health_check
+  get "places/:id/photo", to: "place_photos#show", as: :place_photo, constraints: { id: /\d+/ }
 end

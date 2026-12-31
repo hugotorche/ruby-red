@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_29_210000) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_31_120000) do
   create_table "guides", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -50,12 +50,23 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_210000) do
     t.integer "source_place_id"
     t.integer "position", null: false
     t.integer "guide_id"
+    t.datetime "photo_updated_at"
     t.index ["guide_id"], name: "index_map_points_on_guide_id"
     t.index ["source_place_id"], name: "index_map_points_on_source_place_id"
     t.index ["source_user_id"], name: "index_map_points_on_source_user_id"
     t.index ["user_id", "city", "position"], name: "index_map_points_on_user_city_position"
     t.index ["user_id", "source_place_id"], name: "index_map_points_on_user_and_source_place", unique: true, where: "source_place_id IS NOT NULL"
     t.index ["user_id"], name: "index_map_points_on_user_id"
+  end
+
+  create_table "place_photos", force: :cascade do |t|
+    t.integer "map_point_id", null: false
+    t.binary "data", limit: 1048576, null: false
+    t.string "content_type", default: "image/jpeg", null: false
+    t.integer "byte_size", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["map_point_id"], name: "index_place_photos_on_map_point_id", unique: true
   end
 
   create_table "users", force: :cascade do |t|
@@ -75,4 +86,5 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_210000) do
   add_foreign_key "guides", "users"
   add_foreign_key "map_points", "guides", on_delete: :cascade
   add_foreign_key "map_points", "users", column: "source_user_id", on_delete: :nullify
+  add_foreign_key "place_photos", "map_points", on_delete: :cascade
 end

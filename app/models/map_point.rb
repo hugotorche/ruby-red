@@ -7,6 +7,9 @@ class MapPoint < ApplicationRecord
   belongs_to :user
   belongs_to :guide, optional: true
   belongs_to :source_user, class_name: "User", optional: true
+  has_one :place_photo, dependent: :destroy
+
+  attr_reader :photo_upload
 
   validates :name, presence: true, length: { maximum: 60 }
   validates :country, presence: true
@@ -17,6 +20,7 @@ class MapPoint < ApplicationRecord
   validate :pin_was_found
   validate :kind_fits_the_list
   validate :guide_belongs_to_owner
+  validate :photo_is_usable, if: -> { photo_upload.present? }
 
   before_validation :normalize_country
   before_validation :copy_guide_town
@@ -24,15 +28,16 @@ class MapPoint < ApplicationRecord
   before_validation :stamp_confirmation, on: :create
   before_validation :assign_position, on: :create
   before_validation :reposition_if_town_changed, on: :update
+  after_save :persist_photo_change
 
   def self.for_town(user, city_slug)
-    user.map_points.includes(:source_user).where(guide_id: nil).where.not(city: nil)
+    user.map_points.includes(:source_user, :guide).where(guide_id: nil).where.not(city: nil)
         .select { |point| point.city_slug == city_slug }
         .sort_by { |point| [ point.position.to_i, point.id ] }
   end
 
   def self.for_guide(guide)
-    guide.map_points.includes(:source_user).sort_by { |point| [ point.position.to_i, point.id ] }
+    guide.map_points.includes(:source_user, :guide).sort_by { |point| [ point.position.to_i, point.id ] }
   end
 
   def self.rewrite_order(places, place_ids, user)
@@ -128,6 +133,37 @@ class MapPoint < ApplicationRecord
     confirmed_at.blank? || confirmed_at < STALE_AFTER.ago
   end
 
+  def photo?
+    photo_updated_at.present?
+  end
+
+  def photo=(uploaded)
+    return if uploaded.blank? || uploaded.is_a?(String)
+
+    @photo_upload = uploaded
+  end
+
+  def remove_photo=(value)
+    @remove_photo = ActiveModel::Type::Boolean.new.cast(value)
+  end
+
+  def store_processed_photo!(processed)
+    record = place_photo || build_place_photo
+    record.update!(
+      data: processed[:data],
+      content_type: processed[:content_type],
+      byte_size: processed[:byte_size]
+    )
+    update_columns(photo_updated_at: Time.current, updated_at: Time.current)
+    association(:place_photo).reset
+  end
+
+  def clear_photo!
+    place_photo&.destroy!
+    update_columns(photo_updated_at: nil, updated_at: Time.current)
+    association(:place_photo).reset
+  end
+
   def origin_place_id
     source_place_id.presence || id
   end
@@ -166,6 +202,7 @@ class MapPoint < ApplicationRecord
       source_user_id: origin_user_id
     )
     copy.save
+    copy_photo_onto(copy) if copy.persisted?
     copy
   rescue ActiveRecord::RecordNotUnique
     saved_copy_for(other_user)
@@ -271,5 +308,33 @@ class MapPoint < ApplicationRecord
     return if user_id.blank? || guide.user_id == user_id
 
     errors.add(:guide, "is not yours")
+  end
+
+  def photo_is_usable
+    @processed_photo = PlacePhotoProcessor.process(photo_upload)
+  rescue PlacePhotoProcessor::InvalidPhoto => error
+    errors.add(:photo, error.message)
+  end
+
+  def persist_photo_change
+    if @processed_photo
+      store_processed_photo!(@processed_photo)
+      @processed_photo = nil
+      @photo_upload = nil
+    elsif @remove_photo
+      clear_photo!
+      @remove_photo = false
+    end
+  end
+
+  def copy_photo_onto(copy)
+    source = place_photo
+    return if source.blank?
+
+    copy.store_processed_photo!(
+      data: source.data,
+      content_type: source.content_type,
+      byte_size: source.byte_size
+    )
   end
 end

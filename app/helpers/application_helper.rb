@@ -11,6 +11,12 @@ module ApplicationHelper
     guide_order_path(guide.user.handle, guide.slug, guide.share_token)
   end
 
+  def place_photo_src(place)
+    options = { v: place.photo_updated_at.to_i }
+    options[:token] = place.guide.share_token if place.guide
+    place_photo_path(place, options)
+  end
+
   def place_source_path(place)
     guide = place.source_guide
     if guide

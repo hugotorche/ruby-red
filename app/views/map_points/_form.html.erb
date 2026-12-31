@@ -1,4 +1,4 @@
-<%= form_with(model: map_point) do |form| %>
+<%= form_with(model: map_point, html: { multipart: true }) do |form| %>
   <% if map_point.errors.any? %>
     <div class="errors" role="alert">
       <p><%= pluralize(map_point.errors.count, "thing") %> to fix:</p>
@@ -42,6 +42,17 @@
 
   <label class="label" for="map_point_short_description">A short note</label>
   <%= form.text_field :short_description, class: "field", placeholder: "Worth the queue", maxlength: 80 %>
+
+  <label class="label" for="map_point_photo">A photo</label>
+  <% if map_point.photo? %>
+    <%= image_tag place_photo_src(map_point), class: "photo-preview", alt: "" %>
+    <label class="remember">
+      <%= form.check_box :remove_photo %>
+      <span>Remove this photo</span>
+    </label>
+  <% end %>
+  <%= form.file_field :photo, class: "field file", accept: "image/jpeg,image/png,image/webp" %>
+  <p class="hint">Optional. JPEG, PNG, or WebP, up to 8 MB. The photo is resized, and location data is removed.</p>
 
   <p class="hint">The pin is placed from the name and the town.</p>
 
