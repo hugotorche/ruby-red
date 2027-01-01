@@ -504,6 +504,49 @@ h2 { margin: 0; font-size: 28px; line-height: 1.15; }
   font-weight: 800;
 }
 
+.import-list {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.import-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.import-choice input {
+  width: 22px;
+  height: 22px;
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: var(--ruby);
+}
+
+.import-choice.taken {
+  box-shadow: none;
+  cursor: default;
+  color: var(--muted);
+}
+
+.import-meta {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 700;
+}
+
 .links { display: grid; gap: 10px; margin-top: 8px; }
 
 .text-link { font-weight: 800; }

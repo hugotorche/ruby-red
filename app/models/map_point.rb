@@ -2,12 +2,17 @@ class MapPoint < ApplicationRecord
   TOWN_KINDS = %w[eat sleep see].freeze
   GUIDE_KINDS = %w[eat groceries transport sights emergencies].freeze
   KINDS = (TOWN_KINDS + GUIDE_KINDS).uniq.freeze
+  # Sleep has no lodging twin. A stay the host noted is a place in town worth
+  # knowing, so it lands in Sights. The host can change the category afterwards.
+  TOWN_TO_GUIDE_KIND = { "eat" => "eat", "sleep" => "sights", "see" => "sights" }.freeze
   STALE_AFTER = 90.days
 
   belongs_to :user
   belongs_to :guide, optional: true
   belongs_to :source_user, class_name: "User", optional: true
+  belongs_to :imported_from, class_name: "MapPoint", optional: true
   has_one :place_photo, dependent: :destroy
+  has_many :imported_copies, class_name: "MapPoint", foreign_key: :imported_from_id, dependent: :nullify
 
   attr_reader :photo_upload
 
@@ -20,6 +25,7 @@ class MapPoint < ApplicationRecord
   validate :pin_was_found
   validate :kind_fits_the_list
   validate :guide_belongs_to_owner
+  validate :imported_from_fits_the_guide
   validate :photo_is_usable, if: -> { photo_upload.present? }
 
   before_validation :normalize_country
@@ -34,6 +40,10 @@ class MapPoint < ApplicationRecord
     user.map_points.includes(:source_user, :guide).where(guide_id: nil).where.not(city: nil)
         .select { |point| point.city_slug == city_slug }
         .sort_by { |point| [ point.position.to_i, point.id ] }
+  end
+
+  def self.guide_kind_for(town_kind)
+    TOWN_TO_GUIDE_KIND[town_kind.to_s] || (GUIDE_KINDS.include?(town_kind.to_s) ? town_kind.to_s : "sights")
   end
 
   def self.for_guide(guide)
@@ -208,6 +218,39 @@ class MapPoint < ApplicationRecord
     saved_copy_for(other_user)
   end
 
+  def imported_copy_in(guide)
+    return if guide.blank?
+
+    guide.map_points.find_by(imported_from_id: id)
+  end
+
+  def import_copy_for(guide)
+    return if guide.blank?
+    return unless user_id == guide.user_id
+    return if guide_id.present?
+    return unless country == guide.country && city_slug == guide.city_slug
+
+    existing = imported_copy_in(guide)
+    return existing if existing
+
+    copy = guide.user.map_points.build(
+      name: name,
+      kind: self.class.guide_kind_for(kind),
+      country: country,
+      city: city,
+      short_description: short_description,
+      latitude: latitude,
+      longitude: longitude,
+      imported_from_id: id,
+      guide: guide
+    )
+    copy.save
+    copy_photo_onto(copy) if copy.persisted?
+    copy
+  rescue ActiveRecord::RecordNotUnique
+    imported_copy_in(guide)
+  end
+
   def source_place
     return if source_place_id.blank?
 
@@ -278,6 +321,7 @@ class MapPoint < ApplicationRecord
 
   def should_geocode?
     return false if source_place_id.present? && latitude.present? && longitude.present?
+    return false if imported_from_id.present? && latitude.present? && longitude.present?
 
     name_changed? || city_changed? || country_changed? || latitude.blank? || longitude.blank?
   end
@@ -308,6 +352,19 @@ class MapPoint < ApplicationRecord
     return if user_id.blank? || guide.user_id == user_id
 
     errors.add(:guide, "is not yours")
+  end
+
+  def imported_from_fits_the_guide
+    return if imported_from_id.blank?
+    return if imported_from.blank?
+
+    if guide.blank?
+      errors.add(:imported_from, "belongs on a lodging guide")
+    elsif imported_from.user_id != user_id || imported_from.guide_id.present?
+      errors.add(:imported_from, "is not one of your town places")
+    elsif imported_from.country != country || imported_from.city_slug != city_slug
+      errors.add(:imported_from, "is not in this town")
+    end
   end
 
   def photo_is_usable

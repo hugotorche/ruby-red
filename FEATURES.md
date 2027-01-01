@@ -2,10 +2,16 @@
 
 The journal starts with the city book. Older travel-log screens are not reconstructed here.
 
+## From the town book
+
+- **Date:** 2027-01-01
+- **Change:** from a lodging guide, the host can copy one or several places already noted in their town book for the same town. Each place is copied, with its note, pin, and photo. Eat stays Eat. See becomes Sights. Sleep also becomes Sights, because a lodging guide has no Sleep category; a stay the host noted is a place in town worth knowing, and the host can change the category afterwards. Editing or removing the copy does not change the town book, and the other way round. A place already copied into that guide is not added again. New copies go to the end of the guide. Only the owner can do this, and only with their own town places.
+- **Limits:** words stay English. Mail still waits. The town book is not rewritten when the guide copy changes.
+
 ## Place photos
 
 - **Date:** 2026-12-31
-- **Change:** the owner can add one optional photo to a place, change it, or remove it. Guests and visitors see a compact photo on the place card, on town pages and lodging guides. The photo is resized, compressed, and stored as JPEG. Location data is removed. Only the owner can add or remove a photo. A lodging photo is shown only with the guide link. Saving a place copies the photo into the visitor's book, so the saved card stays the one they saw. If the original photo later changes or goes, the copy keeps what was saved. Photos live in the same Neon database as the rest of the book, so they survive a Fly deploy and a restart. The machine disk is not used.
+- **Change:** the owner can add one optional photo to a place, change it, or remove it. Guests and visitors see a compact photo on the place card, on town pages and lodging guides. The photo is resized, compressed, and stored as JPEG. Location data is removed. Only the owner can add or remove a photo. A lodging photo is shown only with the guide link. Saving a place copies the photo into the visitor's book, so the saved card stays the one they saw. If the original photo later changes or goes, the copy keeps what was saved. Photos live in the same Neon database as the rest of the book, so they survive a Fly deploy and a restart. The machine disk is not used. See PR #24.
 - **Limits:** one photo per place. Words stay English. Mail still waits. No new storage account is required.
 
 ## Lodging guest guide

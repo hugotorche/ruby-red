@@ -54,6 +54,19 @@ class Guide < ApplicationRecord
     MapPoint.for_guide(self)
   end
 
+  def town_places
+    MapPoint.for_town(user, city_slug).select { |point| point.country == country }
+  end
+
+  def imported_from_ids
+    map_points.where.not(imported_from_id: nil).pluck(:imported_from_id)
+  end
+
+  def importable_town_places
+    imported = imported_from_ids
+    town_places.reject { |place| imported.include?(place.id) }
+  end
+
   def share_token_matches?(token)
     given = token.to_s
     expected = share_token.to_s

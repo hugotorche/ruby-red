@@ -58,6 +58,35 @@ class MapPointsTest < ApplicationSystemTestCase
     assert_link "Print QR"
   end
 
+  test "the owner copies town places into a lodging guide" do
+    guide = users(:one).guides.create!(name: "Lake House", country: "CH", city: "Morges", welcome_note: "The keys are in the box by the door.")
+    Geocoder::Lookup::Test.add_stub(
+      "Boulangerie Oberson, Morges, Switzerland",
+      [ { "coordinates" => [ 46.51, 6.50 ] } ]
+    )
+    Geocoder::Lookup::Test.add_stub(
+      "Morges Castle, Morges, Switzerland",
+      [ { "coordinates" => [ 46.51, 6.50 ] } ]
+    )
+    users(:one).map_points.create!(name: "Boulangerie Oberson", country: "CH", city: "Morges", kind: "eat", short_description: "Still warm at eight")
+    users(:one).map_points.create!(name: "Morges Castle", country: "CH", city: "Morges", kind: "see", short_description: "The lake view")
+
+    visit new_user_session_path
+    fill_in "Email", with: "hugo@example.com"
+    fill_in "Password", with: "password123"
+    click_button "Sign in"
+    visit "/@hugo/stay/lake-house/#{guide.share_token}"
+    click_link "From your town book"
+    assert_selector "h1", text: "From your Morges book"
+    check "Boulangerie Oberson"
+    check "Morges Castle"
+    click_button "Add to this guide"
+    assert_text "Added 2 places."
+    assert_selector "h2", text: "Boulangerie Oberson"
+    assert_selector "h2", text: "Morges Castle"
+    assert_selector "p.kind", text: /sights/i
+  end
+
   test "the owner opens the place form" do
     visit new_user_session_path
     fill_in "Email", with: "hugo@example.com"

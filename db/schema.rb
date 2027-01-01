@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_31_120000) do
+ActiveRecord::Schema[8.0].define(version: 2027_01_01_100000) do
   create_table "guides", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", null: false
@@ -51,7 +51,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_31_120000) do
     t.integer "position", null: false
     t.integer "guide_id"
     t.datetime "photo_updated_at"
+    t.integer "imported_from_id"
+    t.index ["guide_id", "imported_from_id"], name: "index_map_points_on_guide_and_imported_from", unique: true, where: "imported_from_id IS NOT NULL"
     t.index ["guide_id"], name: "index_map_points_on_guide_id"
+    t.index ["imported_from_id"], name: "index_map_points_on_imported_from_id"
     t.index ["source_place_id"], name: "index_map_points_on_source_place_id"
     t.index ["source_user_id"], name: "index_map_points_on_source_user_id"
     t.index ["user_id", "city", "position"], name: "index_map_points_on_user_city_position"
@@ -85,6 +88,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_31_120000) do
 
   add_foreign_key "guides", "users"
   add_foreign_key "map_points", "guides", on_delete: :cascade
+  add_foreign_key "map_points", "map_points", column: "imported_from_id", on_delete: :nullify
   add_foreign_key "map_points", "users", column: "source_user_id", on_delete: :nullify
   add_foreign_key "place_photos", "map_points", on_delete: :cascade
 end
