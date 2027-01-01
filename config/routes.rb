@@ -7,7 +7,12 @@ Rails.application.routes.draw do
       post :move
     end
   end
-  resources :guides, only: %i[ new create edit update destroy ]
+  resources :guides, only: %i[ new create edit update destroy ] do
+    member do
+      get :from_town
+      post :from_town, action: :add_from_town
+    end
+  end
 
   # A person's book of towns, then one town. Example: /@hugo/morges
   get "/@:handle", to: "books#show", as: :book, constraints: { handle: /[A-Za-z0-9]{2,20}/ }

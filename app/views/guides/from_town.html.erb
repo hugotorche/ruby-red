@@ -1,0 +1,46 @@
+<% content_for :title, "From your #{@guide.city} book · #{@guide.name}" %>
+<% content_for :robots, "noindex, nofollow" %>
+
+<p class="kicker"><%= @guide.name %></p>
+<h1>From your <%= @guide.city %> book</h1>
+<p class="hint">Pick one or several places. Each one is copied into this guide, so a later change here does not change your town book. Sleep lands in Sights. You can change the category afterwards.</p>
+
+<% if @town_places.empty? %>
+  <p class="lead">No places in your <%= @guide.city %> book yet.</p>
+<% else %>
+  <%= form_with url: from_town_guide_path(@guide), method: :post do %>
+    <ul class="import-list">
+      <% @town_places.each do |place| %>
+        <% already = @imported_from_ids.include?(place.id) %>
+        <li>
+          <% if already %>
+            <div class="import-choice taken">
+              <span>
+                <%= place.name %>
+                <span class="import-meta"><%= place.kind_label %> · Already in this guide</span>
+              </span>
+            </div>
+          <% else %>
+            <label class="import-choice">
+              <%= check_box_tag "place_ids[]", place.id, false, id: "place_#{place.id}" %>
+              <span>
+                <%= place.name %>
+                <span class="import-meta"><%= place.kind_label %><% if place.short_description.present? %> · <%= place.short_description %><% end %></span>
+              </span>
+            </label>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+
+    <% if @guide.importable_town_places.any? %>
+      <div class="stack">
+        <%= submit_tag "Add to this guide", class: "btn ruby" %>
+      </div>
+    <% else %>
+      <p class="lead">Every place from this town is already in the guide.</p>
+    <% end %>
+  <% end %>
+<% end %>
+
+<p><%= link_to "Back to the guide", lodging_guide_path(@guide), class: "text-link" %></p>

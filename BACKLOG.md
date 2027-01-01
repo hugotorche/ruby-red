@@ -1,6 +1,6 @@
 # ruby-red — backlog
 
-Dated 2026-12-31. The app is a city book: `/@handle` and `/@handle/city`. A host can also keep a lodging guest guide. The link includes an unguessable token.
+Dated 2027-01-01. The app is a city book: `/@handle` and `/@handle/city`. A host can also keep a lodging guest guide. The link includes an unguessable token.
 
 Each item still needs Hugo’s go-ahead before any build.
 
@@ -28,4 +28,5 @@ Each item still needs Hugo’s go-ahead before any build.
 - 2026-12-28: a visitor can save a place from a shared town into their own book. See PR #21.
 - 2026-12-29: the owner can reorder places in a town. See PR #22.
 - 2026-12-29: a host can share a lodging guest guide. See PR #23.
-- 2026-12-31: the owner can add one photo to a place. See FEATURES.md.
+- 2026-12-31: the owner can add one photo to a place. See PR #24.
+- 2027-01-01: a host can copy places from their town book into a lodging guide. See FEATURES.md.

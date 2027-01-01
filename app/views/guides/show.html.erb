@@ -23,6 +23,10 @@
     <%= link_to "Edit this guide", edit_guide_path(@guide), class: "text-link" %>
     ·
     <%= link_to "Print QR", lodging_print_path(@guide), class: "text-link" %>
+    <% if @town_places.any? %>
+      ·
+      <%= link_to "From your town book", from_town_guide_path(@guide), class: "text-link" %>
+    <% end %>
   </p>
 <% else %>
   <p class="guide-tools">

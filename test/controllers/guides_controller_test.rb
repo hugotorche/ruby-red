@@ -248,6 +248,133 @@ class GuidesControllerTest < ActionDispatch::IntegrationTest
     assert_select "a.tile", { count: 0, text: /Lake House/ }
   end
 
+  test "the owner can open the town book picker" do
+    bakery = create_town_place("Boulangerie Oberson", kind: "eat", note: "Still warm at eight")
+    sign_in users(:one)
+    get lodging_path
+    assert_select "a", "From your town book"
+
+    get from_town_guide_path(@guide)
+    assert_response :success
+    assert_select "h1", "From your Morges book"
+    assert_select "label", text: /Boulangerie Oberson/
+    assert_select "input[type=checkbox][value=?]", bakery.id.to_s
+    assert_select "input[type=submit][value=?]", "Add to this guide"
+  end
+
+  test "a guest does not see the town book picker" do
+    create_town_place("Boulangerie Oberson", kind: "eat", note: "Still warm at eight")
+    get lodging_path
+    assert_select "a", { count: 0, text: "From your town book" }
+
+    get from_town_guide_path(@guide)
+    assert_redirected_to new_user_session_path
+  end
+
+  test "the owner copies town places into the guide" do
+    bakery = create_town_place("Boulangerie Oberson", kind: "eat", note: "Still warm at eight")
+    museum = create_town_place("Morges Castle", kind: "see", note: "The lake view")
+    hotel = create_town_place("Hotel du Lac", kind: "sleep", note: "Ask for a lake room")
+    attach_photo!(bakery)
+
+    sign_in users(:one)
+    assert_difference("MapPoint.count", 3) do
+      post from_town_guide_path(@guide), params: { place_ids: [ bakery.id, museum.id, hotel.id ] }
+    end
+    assert_redirected_to lodging_path
+    follow_redirect!
+    assert_select "p.flash", "Added 3 places."
+    assert_select "h2", "Boulangerie Oberson"
+    assert_select "h2", "Morges Castle"
+    assert_select "h2", "Hotel du Lac"
+    assert_select "p.kind", "Sights"
+    assert_select "img.place-photo[alt=?]", "Boulangerie Oberson"
+
+    bakery_copy = @guide.map_points.find_by!(imported_from_id: bakery.id)
+    museum_copy = @guide.map_points.find_by!(imported_from_id: museum.id)
+    hotel_copy = @guide.map_points.find_by!(imported_from_id: hotel.id)
+    assert_equal "eat", bakery_copy.kind
+    assert_equal "sights", museum_copy.kind
+    assert_equal "sights", hotel_copy.kind
+    assert_equal "Still warm at eight", bakery_copy.short_description
+    assert_in_delta bakery.latitude.to_f, bakery_copy.latitude.to_f, 0.001
+    assert bakery_copy.photo?
+    assert_equal [ @bakery.id, @coop.id, bakery_copy.id, museum_copy.id, hotel_copy.id ], @guide.places_in_order.map(&:id)
+
+    bakery.update!(short_description: "Now closed Mondays")
+    bakery_copy.update!(short_description: "Ask for the croissant")
+    assert_equal "Now closed Mondays", bakery.reload.short_description
+    assert_equal "Ask for the croissant", bakery_copy.reload.short_description
+  end
+
+  test "importing the same town place twice does not duplicate it" do
+    bakery = create_town_place("Boulangerie Oberson", kind: "eat", note: "Still warm at eight")
+    sign_in users(:one)
+    post from_town_guide_path(@guide), params: { place_ids: [ bakery.id ] }
+
+    assert_no_difference("MapPoint.count") do
+      post from_town_guide_path(@guide), params: { place_ids: [ bakery.id ] }
+    end
+    assert_redirected_to lodging_path
+    follow_redirect!
+    assert_select "p.flash", "Already in this guide."
+
+    get from_town_guide_path(@guide)
+    assert_select ".import-choice.taken", text: /Already in this guide/
+    assert_select "input[type=checkbox][value=?]", bakery.id.to_s, count: 0
+  end
+
+  test "someone else cannot copy places into a lodging" do
+    tea_room = create_town_place("Tea Room", kind: "eat", note: "By the lake")
+    sign_in users(:two)
+
+    get from_town_guide_path(@guide)
+    assert_redirected_to book_path("lisa")
+
+    assert_no_difference("MapPoint.count") do
+      post from_town_guide_path(@guide), params: { place_ids: [ tea_room.id ] }
+    end
+    assert_redirected_to book_path("lisa")
+    assert_nil @guide.map_points.find_by(imported_from_id: tea_room.id)
+  end
+
+  test "the owner cannot copy someone else's town place" do
+    Geocoder::Lookup::Test.add_stub(
+      "Cafe, Morges, Switzerland",
+      [ { "coordinates" => [ 46.51, 6.50 ] } ]
+    )
+    cafe = users(:two).map_points.create!(name: "Cafe", country: "CH", city: "Morges", kind: "eat")
+    sign_in users(:one)
+
+    assert_no_difference("MapPoint.count") do
+      post from_town_guide_path(@guide), params: { place_ids: [ cafe.id ] }
+    end
+    assert_response :unprocessable_entity
+    assert_nil @guide.map_points.find_by(name: "Cafe")
+  end
+
+  test "the owner cannot copy a place from another town" do
+    sign_in users(:one)
+    assert_no_difference("MapPoint.count") do
+      post from_town_guide_path(@guide), params: { place_ids: [ map_points(:one).id ] }
+    end
+    assert_response :unprocessable_entity
+    assert_nil @guide.map_points.find_by(name: "Sushi Dai")
+  end
+
+  test "the host can change a copied category afterwards" do
+    hotel = create_town_place("Hotel du Lac", kind: "sleep", note: "Ask for a lake room")
+    sign_in users(:one)
+    post from_town_guide_path(@guide), params: { place_ids: [ hotel.id ] }
+    copy = @guide.map_points.find_by!(imported_from_id: hotel.id)
+    assert_equal "sights", copy.kind
+
+    patch map_point_path(copy), params: { map_point: { kind: "eat", short_description: "Breakfast downstairs" } }
+    assert_redirected_to lodging_path
+    assert_equal "eat", copy.reload.kind
+    assert_equal "sleep", hotel.reload.kind
+  end
+
   private
 
   def lodging_path
@@ -270,6 +397,20 @@ class GuidesControllerTest < ActionDispatch::IntegrationTest
       kind: kind,
       short_description: note,
       guide: @guide
+    )
+  end
+
+  def create_town_place(name, kind:, note:)
+    Geocoder::Lookup::Test.add_stub(
+      "#{name}, Morges, Switzerland",
+      [ { "coordinates" => [ 46.51, 6.50 ] } ]
+    )
+    users(:one).map_points.create!(
+      name: name,
+      country: "CH",
+      city: "Morges",
+      kind: kind,
+      short_description: note
     )
   end
 end

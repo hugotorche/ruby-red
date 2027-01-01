@@ -20,4 +20,19 @@ class GuideTest < ActiveSupport::TestCase
     assert_equal "Keys in the box", guide.arrival
     assert guide.practical_info?
   end
+
+  test "a lodging lists the owner's town places for the same town" do
+    guide = users(:one).guides.create!(name: "Lake House", country: "CH", city: "Morges")
+    Geocoder::Lookup::Test.add_stub(
+      "Boulangerie Oberson, Morges, Switzerland",
+      [ { "coordinates" => [ 46.51, 6.50 ] } ]
+    )
+    bakery = users(:one).map_points.create!(name: "Boulangerie Oberson", country: "CH", city: "Morges", kind: "eat")
+    assert_equal [ bakery.id ], guide.town_places.map(&:id)
+    assert_equal [ bakery.id ], guide.importable_town_places.map(&:id)
+
+    bakery.import_copy_for(guide)
+    assert_empty guide.importable_town_places
+    assert_equal [ bakery.id ], guide.town_places.map(&:id)
+  end
 end
